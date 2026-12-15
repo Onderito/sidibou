@@ -1,0 +1,85 @@
+import { Suspense } from "react";
+import { Download, ShieldCheck } from "lucide-react";
+import release from "./release.json";
+import css from "./page.module.css";
+
+export const metadata = {
+  title: "Installer Sidi Bou Connect",
+  robots: { index: false, follow: false },
+};
+
+async function Notice({ searchParams }: PageProps<"/install">) {
+  const { error } = await searchParams;
+  if (!error) return null;
+  return (
+    <p role="alert" className={css.error}>
+      {error === "file"
+        ? "Téléchargement indisponible. Réessayez dans quelques minutes."
+        : "Code incorrect ou expiré. Demandez un nouveau code au responsable."}
+    </p>
+  );
+}
+export default function Install(props: PageProps<"/install">) {
+  return (
+    <main className={css.card}>
+      <div className={css.cover}>
+        <span>Sidi Bou</span>Connect
+      </div>
+      <div className={css.content}>
+        <small>CAISSE SUNMI · ANDROID 13 ET PLUS</small>
+        <h1>Installer l’application</h1>
+        <p>
+          Version de test {release.version} ·{" "}
+          {(release.bytes / 1000000).toFixed(1).replace(".", ",")} Mo
+        </p>
+        <form method="post" action="/install/download" autoComplete="off">
+          <label htmlFor="code">Code de téléchargement</label>
+          <input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            placeholder="0000 0000 0000"
+            required
+            maxLength={14}
+            pattern="[0-9]{4} ?[0-9]{4} ?[0-9]{4}"
+            aria-describedby="hint"
+          />
+          <p id="hint">
+            Le responsable génère les 12 chiffres dans Manager → Paramètres →
+            Caisse Android.
+          </p>
+          <Suspense fallback={null}>
+            <Notice {...props} />
+          </Suspense>
+          <button>
+            <Download size={20} />
+            Télécharger Sidi Bou Connect
+          </button>
+        </form>
+        <h2>
+          <ShieldCheck size={22} />
+          Après le téléchargement
+        </h2>
+        <ol>
+          <li>
+            Ouvrez <strong>{release.file}</strong> dans Téléchargements, puis
+            touchez <strong>Installer</strong>.
+          </li>
+          <li>
+            Ouvrez l’application, puis <strong>Tests papier et jumelage</strong>
+            . Affichez le code de jumelage et communiquez-le au responsable.
+          </li>
+          <li>
+            Une fois le code autorisé, touchez{" "}
+            <strong>Vérifier la connexion</strong>.
+          </li>
+        </ol>
+        <aside>
+          Si la caisse bloque l’installation, contactez son fournisseur. Faites
+          les essais papier hors service et vérifiez GPOS avant et après chaque
+          essai.
+        </aside>
+      </div>
+    </main>
+  );
+}

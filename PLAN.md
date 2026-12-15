@@ -114,3 +114,27 @@ Migration 20261215000500_options_tables appliquée avec accord après essais loc
 
 Tests PGlite dashboard et options_tables réussis : calcul de 1 350 ฿, deux variantes, refus des choix incompatibles, des prix périmés et des suppléments non permis, nouvelle tentative idempotente et cycle QR. Menu navigateur : 350 + 500 = 850 ฿, lignes distinctes. Démo Manager : QR généré, actions PNG et impression visibles. TypeScript, ESLint et compilation Webpack réussis.
 Manager sur 127.0.0.1:3010, Paramètres > Gérer les tables. Les QR créés sur localhost sont réservés au Mac. Générer les QR définitifs depuis la future adresse HTTPS. L'ancien pilote utilise le relais temporaire node apps/web/scripts/menu-preview.mjs 192.168.1.101 3003 sur le même Wi-Fi. Test de lecture par cette adresse : table active, 31 articles, JS/CSS et image accessibles, Manager et photos refusés. À vérifier : gestion connectée des tables, scan sur téléphone et ticket personnalisé sur matériel hors service.
+
+### Vérification du premier déploiement Vercel — 916a52f
+
+Production sur https://sidibou-flame.vercel.app. Menu et formulaire de connexion Manager accessibles en HTTPS. Les trois variables Supabase sont présentes en production. Lecture POST /api/order avec action table pour TEST-MOBILE-1 réussie (200, 31 articles et 31 prix conformes). Code pilote HTTPS généré hors Git et décodé avec Vision, domaine et jeton vérifiés. Aucune commande créée. Restent à valider sur téléphone le scan hors Wi-Fi, la saisie connectée sur le site hébergé et les essais Android hors service avant diffusion en salle.
+
+### Sidi Bou Connect 0.4 — pilote Android
+Le propriétaire confirme la reconnaissance de TEST-MOBILE-1 sur réseau mobile 4G/5G. Création des autres tables reportée. Ce contrôle valide l’accès au menu, pas l’impression.
+Android 13 (API 33), APK debug versionCode 4, signature v2 vérifiée via apksigner, copie locale ignorée par Git dans .pilot. Tests Kotlin PrintCycleTest sur JVM réussis : coupure avant envoi, reprise, USB partiel, accusé perdu, échec de stockage. La reprise réseau se fait après 10 secondes uniquement en mode automatique sur écran ouvert. Réservation déjà bloquée côté serveur ou transfert incertain : suspension, contrôle humain du papier et de la file. Le marqueur local contient uniquement le numéro. Lever l’alerte locale ne modifie pas la file. Pas de relance au redémarrage ni d’autorisation de terminal créée.
+Prochaine validation hors service sur SUNMI : établir une référence GPOS, vérifier le périphérique détecté, essai texte puis bitmap fictif à 384 points, vérifier le papier et GPOS après chaque essai. Ne pas activer l’automatisation avant validation matérielle et revue des anciennes tâches.
+
+### Sidi Bou Connect 0.5 — 15 décembre 2026
+
+APK Android 13 versionCode 5, signature debug v2 vérifiée. Le paquet local .pilot/Sidi-Bou-Connect-0.5-test.apk et .env.local sont ignorés par Git. Inspection de l’APK effectuée, URL et clé publique présentes, clé secrète Supabase absente. La caisse dérive son identifiant privé via Android Keystore et affiche une empreinte de 16 caractères. Manager autorise cette empreinte pendant dix minutes. Le terminal jumelé conserve un accès en lecture seule jusqu'au retrait.
+
+Migration 20261215000600 appliquée sur Supabase après accord. Tests locaux PGlite réussis pour dashboard, options_tables et pairing, y compris expiration, révocation, nouvelle autorisation et refus d’impression. Quatre contrôles SQL en ligne réussis (RLS, gestion inaccessible au rôle anon, fonction de jumelage accessible, jeton invalide refusé). Aucune caisse associée et aucune commande passée. ESLint, TypeScript et build Next 16.5.1 webpack réussis. Serveur local Manager relancé sur 3010. Publication Vercel et distribution de l’APK en attente.
+
+À vérifier hors service sur SUNMI avec le propriétaire. Contrôler GPOS avant et après chaque essai fictif, arrêter en cas de doute sur la sortie papier. Pour la lecture, ouvrir Tests papier et jumelage, afficher le code, le valider dans Manager → Paramètres → Caisse Android puis toucher Vérifier la connexion. Confirmer la lecture après réouverture et le refus après retrait. Le jumelage ne donne aucun droit de transfert automatique.
+
+### Installation par navigateur — pilote 0.5
+Le propriétaire confirme la présence du navigateur SUNMI et autorise le stockage privé de l’APK de test et la publication du site. Objet privé Supabase sidi-bou-pilot vérifié, 2 542 050 octets. Les accès direct public et anonyme ont échoué. Empreinte SHA-256 de référence dans apps/web/app/install/release.json. APK, .env.local et clés de signature exclus de Git.
+
+Manager → Paramètres → Caisse Android émet un code de téléchargement à 12 chiffres, renouvelé chaque minute et réutilisable jusqu’à l’heure indiquée à Phuket (9 à 10 minutes). /install accepte le code par POST puis délivre un cookie HTTP uniquement de deux minutes pour le GET. Le serveur vérifie la taille et l’empreinte avant livraison. Le code de jumelage de 16 caractères est distinct. Aucun droit de lecture des commandes n’est conféré par le téléchargement.
+
+Tests locaux réussis sur Next 16.5.1 (ESLint, build webpack et TypeScript), refus sans code et avec code incorrect, expiration du code et du cookie, refus du cookie altéré et intégrité du téléchargement. Contrôle HTTPS à refaire après déploiement. Essai sur SUNMI hors service restant, arrêter si le fournisseur bloque l’installation. Version debug de test uniquement, aucun essai papier réalisé à distance.

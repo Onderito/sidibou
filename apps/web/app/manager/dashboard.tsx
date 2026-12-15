@@ -32,6 +32,7 @@ import {
   type Day,
 } from "./model";
 import menu from "../menu.json";
+import Pairing from "./pairing";
 import Tables from "./tables";
 import Editor from "./editor";
 
@@ -625,6 +626,7 @@ export default function Dashboard({
             })}
           </>
         )}
+        {tab === 5 && !legacy && !demo && <Pairing />}
         {tab === 5 && !legacy && <Tables demo={demo} />}
         {tab === 5 && (
           <div className="sb-card sb-stack">

@@ -31,7 +31,7 @@ class DiagnosticActivity : Activity() {
         }
         setContentView(ScrollView(this).apply { addView(column) })
         column.addView(TextView(this).apply {
-            text = "Diagnostic USB"
+            text = "Sidi Bou Connect · 0.5"
             textSize = 28f
             setTextColor(Color.rgb(17, 69, 72))
         })
@@ -67,7 +67,7 @@ class DiagnosticActivity : Activity() {
         }
         column.addView(report)
         column.addView(Button(this).apply {
-            text = "Tickets cuisine · aperçu"
+            text = "Tests papier et jumelage"
             setOnClickListener { startActivity(Intent(this@DiagnosticActivity, PreviewActivity::class.java)) }
         })
     }
@@ -78,7 +78,7 @@ class DiagnosticActivity : Activity() {
     }
 
     private fun scan(): String = buildString {
-        appendLine("Sidi Bou Connect 0.3")
+        appendLine("Sidi Bou Connect 0.4")
         appendLine(OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
         appendLine("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         val host = packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)

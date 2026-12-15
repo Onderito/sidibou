@@ -29,6 +29,26 @@ class PreviewActivity : Activity() {
     private var key = ""
     private var token = ""
     private var generation = 0
+    private val incidents by lazy { getSharedPreferences("print_review", MODE_PRIVATE) }
+    private lateinit var review: Button
+    private val poll = Runnable { refresh() }
+    private var running = false
+    private fun remember(number: Long?): Boolean {
+        val edit = incidents.edit()
+        if (number == null) edit.remove("order") else edit.putLong("order", number)
+        return edit.commit()
+    }
+
+    private fun displayIncident() {
+        if (!::review.isInitialized) return
+        val number = incidents.getLong("order", 0)
+        review.visibility = if (number > 0) View.VISIBLE else View.GONE
+        review.text = "Vérifier le ticket n° $number"
+        if (number > 0) {
+            automatic.isChecked = false
+            printerStatus.text = "Ticket n° $number incertain. Vérifiez le papier et la file dans Manager."
+        }
+    }
 
     private lateinit var manager: UsbManager
     private lateinit var printerList: Spinner
@@ -46,16 +66,17 @@ class PreviewActivity : Activity() {
             setPadding(pad,pad,pad,pad)
         }
         setContentView(ScrollView(this).apply { addView(column) })
-        column.addView(TextView(this).apply { text = "Tickets cuisine · aperçu"; textSize = 26f })
+        column.addView(TextView(this).apply { text = "Tickets cuisine"; textSize = 26f })
         form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(form)
+        val pairing = BuildConfig.PROJECT_URL.isNotEmpty() && BuildConfig.PUBLIC_KEY.isNotEmpty()
+        form.visibility = if (pairing) View.GONE else View.VISIBLE
         val project = field("URL du projet Supabase")
         val publishable = field("Clé publique sb_publishable_…")
         val credential = field("Code du terminal", true)
         status = TextView(this)
         tickets = TextView(this).apply { textSize = 19f }
         form.addView(Button(this).apply {
-            text = "Connecter cet aperçu"
+            text = "Connecter le terminal"
             setOnClickListener {
                 val url = project.text.toString().trim().trimEnd('/')
                 val pub = publishable.text.toString().trim()
@@ -73,8 +94,9 @@ class PreviewActivity : Activity() {
                 refresh()
             }
         })
-        column.addView(status)
-        column.addView(tickets)
+        column.addView(TextView(this).apply {
+            text = "Les essais papier fonctionnent hors ligne, sans code. Hors service, contrôlez GPOS avant et après chaque essai."
+        })
         manager = getSystemService(UsbManager::class.java) ?: return
         printerStatus = TextView(this)
         printerList = Spinner(this)
@@ -84,11 +106,21 @@ class PreviewActivity : Activity() {
         automatic = Switch(this).apply {
             text = "Impression automatique · écran ouvert"
             setOnCheckedChangeListener { _, checked ->
-                if (checked && (endpoint == null || selectedPrinter() == null)) {
+                if (checked && incidents.contains("order")) {
+                    isChecked = false
+                    displayIncident()
+                } else if (checked && (endpoint == null || selectedPrinter() == null)) {
                     isChecked = false
                     printerStatus.text = "Connectez l’aperçu et autorisez une imprimante."
                 }
                 printing.set(isChecked)
+                printerList.isEnabled = !isChecked
+                widthList.isEnabled = !isChecked
+                column.keepScreenOn = isChecked
+                if (isChecked && !running) {
+                    main.removeCallbacks(poll)
+                    main.post(poll)
+                }
             }
         }
         column.addView(Button(this).apply {
@@ -124,7 +156,9 @@ class PreviewActivity : Activity() {
                     isEnabled = false
                     worker.execute {
                         val sent = runCatching {
-                            val data = if (bitmap) KitchenPrinter.raster("SIDI BOU TEST\n2 × บริกตูนิเซีย\n\u200F2 × بريك تونسي", width)
+                            val data = if (bitmap) KitchenPrinter.raster(
+                                "SIDI BOU TEST · TABLE 2\n1 × แซนด์วิชไส้กรอกเมอร์เกซ\n  + มายองเนส\n  + ไม่ใส่หัวหอม\n" +
+                                "\u200F1 × شطيرة مرقاز\n  + مايونيز\n  + بدون بصل\n2 × บริกตูนิเซีย\n\u200F2 × بريك تونسي", width)
                                 else "SIDI BOU TEST\n\n\n".toByteArray()
                             printer.send(manager, data)
                         }
@@ -136,10 +170,97 @@ class PreviewActivity : Activity() {
                 }
             })
         }
+        automatic.visibility = if (pairing) View.GONE else View.VISIBLE
         column.addView(automatic)
         column.addView(printerStatus)
+        review = Button(this).apply {
+            setOnClickListener {
+                val number = incidents.getLong("order", 0)
+                if (number == 0L || running) return@setOnClickListener
+                android.app.AlertDialog.Builder(this@PreviewActivity)
+                    .setTitle("Ticket n° $number")
+                    .setMessage("Contrôlez la sortie papier et le traitement de la commande avec la cuisine. Cette action enlève uniquement l’alerte locale. Elle ne relance pas le ticket et ne débloque pas une réservation serveur.")
+                    .setNegativeButton("Annuler", null)
+                    .setPositiveButton("Contrôle effectué") { _, _ ->
+                        if (incidents.getLong("order", 0) == number && remember(null)) {
+                            printerStatus.text = "Contrôle enregistré localement. Mode automatique désactivé."
+                            displayIncident()
+                        }
+                    }.show()
+            }
+        }
+        column.addView(review)
+        if (pairing) setupPairing()
+        column.addView(form)
+        column.addView(status)
+        column.addView(tickets)
+        displayIncident()
     }
 
+    private fun setupPairing() {
+        val project = BuildConfig.PROJECT_URL.trimEnd('/')
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(panel)
+        val label = TextView(this).apply { textSize = 20f }
+        val check = Button(this).apply { text = "Afficher mon code de jumelage" }
+        val manual = Button(this).apply {
+            text = "Connexion manuelle avancée"
+            setOnClickListener {
+                panel.visibility = View.GONE
+                form.visibility = View.VISIBLE
+                automatic.visibility = View.VISIBLE
+            }
+        }
+        panel.addView(label)
+        panel.addView(check)
+        panel.addView(manual)
+        val preferences = getSharedPreferences("pairing", MODE_PRIVATE)
+        var reconnect = preferences.getBoolean("connected", false)
+        var secret = ""
+        check.setOnClickListener {
+            val verify = reconnect || secret.isNotEmpty()
+            check.isEnabled = false
+            manual.isEnabled = false
+            status.text = "Vérification…"
+            worker.execute {
+                val result = runCatching {
+                    val candidate = Pairing.credential(project)
+                    val connected = verify && request(URL("$project/rest/v1/rpc/pair_preview"),
+                        BuildConfig.PUBLIC_KEY, JSONObject().put("p_terminal_token", candidate)).trim() == "true"
+                    candidate to connected
+                }
+                main.post {
+                    if (isDestroyed || isFinishing) return@post
+                    manual.isEnabled = true
+                    check.isEnabled = true
+                    result.onSuccess { (candidate, connected) ->
+                        secret = candidate
+                        reconnect = connected
+                        preferences.edit().putBoolean("connected", connected).apply()
+                        if (connected) {
+                            panel.visibility = View.GONE
+                            endpoint = URL("$project/rest/v1/rpc/preview_kitchen_tickets")
+                            token = candidate
+                            key = BuildConfig.PUBLIC_KEY
+                            status.text = "Caisse jumelée · lecture seule"
+                            if (lifecycleStarted) refresh()
+                        } else {
+                            label.text = "Manager → Paramètres → Caisse Android\n" + Pairing.code(candidate)
+                            check.text = "Vérifier la connexion"
+                            status.text = if (verify) "En attente. Vérifiez le code dans Manager ou renouvelez l’autorisation."
+                                else "Autorisez ce code dans Manager puis vérifiez la connexion sous 10 minutes."
+                        }
+                    }.onFailure { status.text = "Jumelage indisponible. Réessayez ou utilisez les tests hors ligne." }
+                }
+            }
+        }
+        if (reconnect) {
+            check.text = "Vérifier la connexion"
+            check.performClick()
+        }
+    }
+
+    private var lifecycleStarted = false
     private fun field(hintText: String, secret: Boolean = false) = EditText(this).apply {
         hint = hintText
         isSingleLine = true
@@ -151,12 +272,16 @@ class PreviewActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        lifecycleStarted = true
+        displayIncident()
         if (endpoint != null) refresh()
     }
 
     override fun onStop() {
+        lifecycleStarted = false
         if (::automatic.isInitialized) automatic.isChecked = false
         generation++
+        running = false
         main.removeCallbacksAndMessages(null)
         super.onStop()
     }
@@ -168,10 +293,14 @@ class PreviewActivity : Activity() {
 
     private fun refresh() {
         val url = endpoint ?: return
+        if (running) return
+        running = true
+        main.removeCallbacks(poll)
         val current = generation
         val apiKey = key
         val credential = token
-        val printer = if (printing.get()) selectedPrinter() else null
+        val requested = printing.get()
+        val printer = if (requested) selectedPrinter() else null
         val width = if (printer != null) widthList.selectedItem as Int else 0
         status.text = "Lecture des tickets…"
         worker.execute {
@@ -183,29 +312,36 @@ class PreviewActivity : Activity() {
                             .put("p_action", action).put("p_attempt", attempt)
                         return JSONObject(request(URL(url, "kitchen_transfer"), apiKey, args))
                     }
-                    val claim = transfer("claim")
-                    if (claim.optBoolean("blocked")) error("Review required")
+                    if (incidents.contains("order")) throw PrintCycle.Review(incidents.getLong("order", 0))
+                    val claim = PrintCycle.read { transfer("claim") }
+                    if (claim.optBoolean("blocked")) throw PrintCycle.Review(null)
                     claim.optJSONObject("ticket")?.let { ticket ->
-                        val sent = runCatching {
+                        val number = ticket.getLong("order_number")
+                        PrintCycle.process(number, ::remember, {
                             val bytes = KitchenPrinter.raster(KitchenPrinter.render(ticket), width)
                             check(printing.get())
                             printer.send(manager, bytes)
+                        }, { action -> check(transfer(action).optBoolean("ok")) })
+                        main.post {
+                            if (current == generation) printerStatus.text = "Ticket n° $number · transfert USB terminé. Vérifiez le papier."
                         }
-                        transfer(if (sent.isSuccess) "transfer_complete" else "needs_review")
-                        sent.getOrThrow()
-                        main.post { printerStatus.text = "Transfert USB terminé · vérifiez le papier." }
                     }
                 }
-                val rows = JSONArray(request(url, apiKey, JSONObject().put("p_terminal_token",credential)))
+                val rows = PrintCycle.read { JSONArray(request(url, apiKey, JSONObject().put("p_terminal_token",credential))) }
                 if (rows.length() == 0) "Aucun ticket en attente."
                 else (0 until rows.length()).joinToString("\n") { KitchenPrinter.render(rows.getJSONObject(it)) }
             }
             main.post {
                 if (current != generation || isDestroyed) return@post
-                if (printing.get() && (printer == null || result.isFailure)) {
+                running = false
+                val failure = result.exceptionOrNull()
+                if (printing.get() && ((requested && printer == null) || (failure != null && failure !is PrintCycle.Offline))) {
                     automatic.isChecked = false
                     printerStatus.text = "Impression suspendue. Vérifiez la file, la connexion et le papier."
                 }
+                if (failure is PrintCycle.Review && failure.order == null)
+                    printerStatus.text = "Envoi déjà réservé. Vérifiez la file et le papier avant toute reprise."
+                displayIncident()
                 result.onSuccess {
                     status.text = "Tickets en attente"
                     tickets.text = it
@@ -214,11 +350,22 @@ class PreviewActivity : Activity() {
                         endpoint = null
                         token = ""
                         tickets.text = ""
-                        form.visibility = View.VISIBLE
+                        if (automatic.visibility == View.VISIBLE) form.visibility = View.VISIBLE
+                        else {
+                            getSharedPreferences("pairing", MODE_PRIVATE).edit().clear().apply()
+                            recreate()
+                        }
                         status.text = "Accès refusé. Vérifiez les identifiants du terminal."
-                    } else status.text = "Lecture indisponible · nouvel essai dans 30 s"
+                    } else if (it is PrintCycle.Offline && printing.get()) {
+                        status.text = "Réseau indisponible · reprise automatique dans 10 s. Dernier aperçu conservé."
+                    } else status.text = "Lecture interrompue · nouvel aperçu dans 30 s"
                 }
-                if (endpoint != null) main.postDelayed({ refresh() }, if (printing.get()) 5_000 else 30_000)
+                if (endpoint != null) main.postDelayed(poll, when {
+                    !printing.get() -> 30_000L
+                    failure is PrintCycle.Offline -> 10_000L
+                    !requested -> 0L
+                    else -> 5_000L
+                })
             }
         }
     }
@@ -240,6 +387,7 @@ class PreviewActivity : Activity() {
             conn.setRequestProperty("apikey", apiKey)
             conn.outputStream.use { it.write(args.toString().toByteArray()) }
             if (conn.responseCode in listOf(401,403)) throw SecurityException()
+            if (conn.responseCode in 500..599 || conn.responseCode == 429) throw java.io.IOException()
             check(conn.responseCode == 200)
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally { conn.disconnect() }

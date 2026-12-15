@@ -192,3 +192,21 @@ export async function tableAction(
     await response.json();
   return { tables };
 }
+
+export async function pairingAction(action: "approve"|"revoke"|"list", code: string) {
+  const token = (await cookies()).get(session)?.value;
+  if (!token || !["approve","revoke","list"].includes(action) || typeof code !== "string" ||
+    (action !== "list" && !/^[0-9A-F]{16}$/.test(code))) return null;
+  const response = await request("/rest/v1/rpc/manager_pair",{p_action:action,p_code:code},token);
+  if (!response?.ok) return null;
+  return await response.json() as {code:string;connected:boolean}[];
+}
+
+export async function installationCode() {
+  const token=(await cookies()).get(session)?.value;
+  if(!token) return null;
+  const response=await request("/rest/v1/rpc/manager_pair",{p_action:"list",p_code:""},token);
+  if(!response?.ok)return null;
+  const {invite}=await import("../install/access");
+  return invite();
+}

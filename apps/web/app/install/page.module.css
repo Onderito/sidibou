@@ -1,0 +1,99 @@
+.card {
+  max-width: 540px;
+  margin: clamp(0px, 4vw, 48px) auto;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.cover {
+  background: #102c61 url(/phuket.svg) right bottom/cover no-repeat;
+  color: #ffce37;
+  font: bold 21px Arial;
+  padding: 28px;
+  letter-spacing: 2px;
+}
+.cover span {
+  display: block;
+  color: white;
+  font: italic bold clamp(36px, 9vw, 54px) Georgia;
+  letter-spacing: -2px;
+}
+.content {
+  padding: clamp(20px, 5vw, 36px);
+  line-height: 1.5;
+}
+.content small {
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  font-size: 12px;
+}
+.content h1 {
+  font: bold 30px Georgia;
+  margin: 8px 0;
+}
+.content form {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+  border-block: 1px solid #e4d7b6;
+  padding: 24px 0;
+}
+.content label,
+.content button,
+.content h2 {
+  font-weight: 700;
+}
+.content input {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #939bb0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  letter-spacing: 2px;
+  font-size: 21px;
+}
+.content button,
+.content h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.content button {
+  background: var(--sun);
+  padding: 14px 10px;
+  border-radius: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.content p,
+.content aside {
+  font-size: 15px;
+  color: #425274;
+}
+.content .error {
+  color: var(--red);
+  font-weight: bold;
+}
+.content ol {
+  list-style: decimal;
+  padding-left: 22px;
+  margin: 14px 0 22px;
+  overflow-wrap: anywhere;
+}
+.content li {
+  margin: 8px 0;
+  padding-left: 4px;
+}
+.content li::marker {
+  font-weight: bold;
+}
+.content aside {
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+}
+@media (max-width: 540px) {
+  .card {
+    margin: 0;
+    border-radius: 0;
+  }
+}
