@@ -1,0 +1,10 @@
+.env
+.env.*
+*.jks
+*.keystore
+local.properties
+keystore.properties
+.gradle/
+.DS_Store
+
+/.pilot/

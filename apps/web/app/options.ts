@@ -1,0 +1,48 @@
+export const choices = {
+  mechouia: ["Slata méchouia", "Grilled salad", "سلطة مشوية"],
+  harissa: ["Harissa", "Harissa", "هريسة"],
+  mayo: ["Mayonnaise", "Mayonnaise", "مايونيز"],
+  ketchup: ["Ketchup", "Ketchup", "كاتشب"],
+  bbq: ["Barbecue", "BBQ", "صلصة الشواء"],
+  kiri: ["Kiri", "Kiri cheese", "جبنة كيري"],
+  meat: ["Viande supplémentaire", "Extra meat", "لحم إضافي"],
+  mild: ["Sans piment", "No chili", "بدون فلفل حار"],
+  onion: ["Sans oignon", "No onion", "بدون بصل"],
+  apart: ["Sauce à part", "Sauce on the side", "الصلصة على الجانب"],
+};
+export type Choice = keyof typeof choices;
+export const sauces: Choice[] = [
+  "mechouia",
+  "harissa",
+  "mayo",
+  "ketchup",
+  "bbq",
+];
+export const extras: Choice[] = ["kiri", "meat"];
+export const fee = (code: Choice) =>
+  code === "kiri" ? 50 : code === "meat" ? 100 : 0;
+export const extraPrice = (codes: Choice[]) =>
+  codes.reduce((n, code) => n + fee(code), 0);
+export const fullOptions = (id: string) =>
+  Number(id.slice(-2)) >= 12 && Number(id.slice(-2)) <= 23;
+export function parseLine(key: string) {
+  const [id, ...codes] = key.split(":");
+  return { id, codes: codes as Choice[] };
+}
+export function validLine(key: string) {
+  const { id, codes } = parseLine(key);
+  const count = codes.filter((c) => sauces.includes(c)).length;
+  return (
+    !codes.length ||
+    (Number(id.slice(-2)) <= 24 &&
+      new Set(codes).size === codes.length &&
+      codes.every(
+        (c) =>
+          Object.hasOwn(choices, c) &&
+          (fullOptions(id) || c === "mild" || c === "onion"),
+      ) &&
+      count <= 1 &&
+      (!codes.includes("apart") || count === 1) &&
+      !(codes.includes("harissa") && codes.includes("mild")))
+  );
+}

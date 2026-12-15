@@ -1,0 +1,491 @@
+"use client";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import banner from "../public/sidi-bou.png";
+import Customize from "./customize";
+import {
+  choices,
+  extraPrice,
+  fullOptions,
+  parseLine,
+  validLine,
+  type Choice,
+} from "./options";
+import baseMenu from "./menu.json";
+
+type Cart = Record<string, number>;
+type Draft = {
+  cart: Cart;
+  note: string;
+  id?: string;
+  number?: number;
+  prices?: Record<string, number>;
+};
+const empty: Draft = { cart: {}, note: "" };
+const copy = {
+  customize: ["Personnaliser", "Customize", "تخصيص"],
+  edit: ["Modifier", "Edit", "تعديل"],
+  categories: ["Catégories", "Categories", "الأقسام"],
+  all: ["Toute la carte", "Full menu", "القائمة الكاملة"],
+  scan: [
+    "Scannez le QR de votre table pour commander.",
+    "Scan the QR code at your table to order.",
+    "امسح رمز الطاولة للطلب.",
+  ],
+  invalid: [
+    "Table non reconnue. Demandez le QR au personnel.",
+    "Table not found. Ask staff for the QR code.",
+    "الطاولة غير معروفة. اطلب الرمز من الموظفين.",
+  ],
+  error: [
+    "Connexion impossible. Réessayez.",
+    "Connection failed. Try again.",
+    "تعذر الاتصال. حاول مرة أخرى.",
+  ],
+  sides: [
+    "Salade mixte · Slata méchouia · Frites maison",
+    "Mixed salad · Grilled salad · Homemade fries",
+    "سلطة مشكلة · سلطة مشوية · بطاطس مقلية",
+  ],
+  fries: [
+    "Frites maison incluses",
+    "Homemade fries included",
+    "مع بطاطس مقلية",
+  ],
+  cart: ["Panier", "Basket", "السلة"],
+  table: ["Table", "Table", "الطاولة"],
+  continue: ["Retour à la carte", "Back to menu", "العودة إلى القائمة"],
+  note: [
+    "Demande pour la cuisine (transmise telle quelle)",
+    "Kitchen note (sent as written)",
+    "ملاحظة للمطبخ (ترسل كما هي)",
+  ],
+  send: ["Envoyer la commande", "Place order", "إرسال الطلب"],
+  sending: ["Envoi en cours…", "Sending…", "جارٍ الإرسال…"],
+  retry: ["Réessayer", "Retry", "إعادة المحاولة"],
+  unknown: [
+    "Réception à vérifier. Réessayez ici avec le même panier.",
+    "Receipt unconfirmed. Retry here with this basket.",
+    "لم يتأكد الاستلام. أعد المحاولة بنفس السلة.",
+  ],
+  changed: [
+    "Carte modifiée. Vérifiez avec le personnel.",
+    "Menu changed. Please ask staff.",
+    "تغيرت القائمة. يرجى سؤال الموظفين.",
+  ],
+  limit: [
+    "Trop de commandes. Patientez une minute.",
+    "Too many orders. Wait one minute.",
+    "طلبات كثيرة. انتظر دقيقة.",
+  ],
+  success: ["Commande enregistrée", "Order received", "تم تسجيل الطلب"],
+  total: ["Total", "Total", "المجموع"],
+  add: ["Ajouter", "Add", "إضافة"],
+  remove: ["Retirer", "Remove", "إزالة"],
+};
+async function call(data: object) {
+  const result = await fetch("/api/order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!result.ok) throw result.status;
+  return result.json();
+}
+
+// Local Wi-Fi previews can use HTTP, where randomUUID may be unavailable.
+function requestUuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
+export default function Home() {
+  const [catalog, setCatalog] = useState<
+    Record<string, { price: number; available: boolean }>
+  >({});
+  const sections = baseMenu.map((s) => ({
+    ...s,
+    items: s.items.map((i) => ({
+      ...i,
+      price: catalog[i.id]?.price ?? i.price,
+    })),
+  }));
+  const items = sections.flatMap((s) =>
+    s.items.map((item) => ({ ...item, title: s.title })),
+  );
+  const [lang, setLang] = useState(0);
+  const t = (key: keyof typeof copy) => copy[key][lang];
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [token, setToken] = useState("");
+  const [table, setTable] = useState("");
+  const [problem, setProblem] = useState<"scan" | "invalid" | "error" | null>(
+    "scan",
+  );
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<
+    "unknown" | "changed" | "limit" | "invalid" | null
+  >(null);
+  const basket = useRef<HTMLDialogElement>(null);
+  const lock = useRef(false);
+  const { cart, note, id } = draft;
+  const [custom, setCustom] = useState<{
+    key: string;
+    editing: boolean;
+  } | null>(null);
+  const target = custom
+    ? items.find((it) => it.id === parseLine(custom.key).id)
+    : null;
+  const selected = Object.keys(cart).flatMap((key) => {
+    const { id: itemId, codes } = parseLine(key);
+    const item = items.find((it) => it.id === itemId);
+    return item && validLine(key)
+      ? [
+          {
+            ...item,
+            key,
+            codes,
+            price: draft.prices?.[key] ?? item.price + extraPrice(codes),
+          },
+        ]
+      : [];
+  });
+  const total = selected.reduce(
+    (sum, item) => sum + item.price * cart[item.key],
+    0,
+  );
+  const count = selected.reduce((sum, item) => sum + cart[item.key], 0);
+  function customize(codes: Choice[]) {
+    if (!custom || !target || id || lock.current) return false;
+    const updated = { ...cart };
+    const qty = custom.editing ? cart[custom.key] : 1;
+    if (custom.editing) delete updated[custom.key];
+    const key = [target.id, ...codes].join(":");
+    updated[key] = (updated[key] ?? 0) + qty;
+    if (updated[key] > 20 || Object.keys(updated).length > 31) return false;
+    save({ cart: updated, note });
+    setCustom(null);
+    setFailure(null);
+    return true;
+  }
+  useEffect(() => {
+    const qr =
+      new URLSearchParams(location.hash.slice(1)).get("table") ??
+      new URLSearchParams(location.search).get("table") ??
+      "";
+    let active = true;
+    async function load() {
+      await Promise.resolve();
+      if (!active) return;
+      setToken(qr);
+      try {
+        const saved = sessionStorage.getItem("basket:" + qr);
+        if (saved) setDraft(JSON.parse(saved));
+      } catch {}
+      if (!qr) return;
+      try {
+        const result = await call({ action: "table", token: qr });
+        if (active) {
+          setCatalog(result.catalog ?? {});
+          setTable(result.table);
+          setProblem(null);
+        }
+      } catch (error) {
+        if (active)
+          setProblem(error === 404 || error === 400 ? "invalid" : "error");
+      }
+    }
+    load();
+    const rescan = () => location.reload();
+    window.addEventListener("hashchange", rescan);
+    return () => {
+      window.removeEventListener("hashchange", rescan);
+      active = false;
+    };
+  }, []);
+  function save(next: Draft) {
+    setDraft(next);
+    try {
+      sessionStorage.setItem("basket:" + token, JSON.stringify(next));
+    } catch {}
+  }
+  function change(item: string, delta: number) {
+    if (id || lock.current) return;
+    const updated = { ...cart, [item]: (cart[item] ?? 0) + delta };
+    if (updated[item] <= 0) delete updated[item];
+    if (!Object.keys(updated).length) basket.current?.close();
+    save({ cart: updated, note });
+    setFailure(null);
+  }
+  function controls(item: string, name: string, fromMenu = false) {
+    const baseId = parseLine(item).id;
+    const variants = selected.filter((v) => v.id === baseId);
+    const qty = fromMenu
+      ? variants.reduce((sum, v) => sum + cart[v.key], 0)
+      : (cart[item] ?? 0);
+    const many = fromMenu && variants.some((v) => v.codes.length);
+    return (
+      <div className="quantity">
+        {qty > 0 && (
+          <>
+            <button
+              disabled={!!id}
+              onClick={() =>
+                many ? basket.current?.showModal() : change(item, -1)
+              }
+              aria-label={(many ? t("edit") : t("remove")) + " " + name}
+            >
+              {many ? "…" : "−"}
+            </button>
+            <span>{qty}</span>
+          </>
+        )}
+        <button
+          disabled={
+            !!id ||
+            (!(fromMenu && fullOptions(item)) && (cart[item] ?? 0) >= 20) ||
+            catalog[baseId]?.available === false ||
+            (!cart[item] && selected.length >= 31)
+          }
+          onClick={() =>
+            fromMenu && fullOptions(item)
+              ? setCustom({ key: item, editing: false })
+              : change(item, 1)
+          }
+          aria-label={t("add") + " " + name}
+        >
+          +
+        </button>
+      </div>
+    );
+  }
+  async function submit() {
+    if (!table || !count || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setFailure(null);
+    const requestId = id ?? requestUuid();
+    const prices = Object.fromEntries(
+      selected.map((item) => [item.key, item.price]),
+    );
+    save({ cart, note, id: requestId, prices });
+    try {
+      const result = await call({
+        action: "order",
+        token,
+        cart,
+        prices,
+        note,
+        id: requestId,
+      });
+      if (!Number.isSafeInteger(result.number)) throw Error();
+      save({ ...empty, number: result.number });
+    } catch (error) {
+      if ([409, 429, 404].includes(Number(error))) {
+        save({ cart, note });
+        setFailure(
+          error === 429 ? "limit" : error === 404 ? "invalid" : "changed",
+        );
+      } else setFailure("unknown");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <main lang={["fr", "en", "ar"][lang]} dir={lang === 2 ? "rtl" : "ltr"}>
+      <header>
+        <h1>
+          <Image
+            src={banner}
+            alt="Sidi Bou — Tunisian Kitchen & Grill"
+            sizes="(max-width: 1080px) 100vw, 1080px"
+            preload
+          />
+        </h1>
+      </header>
+      <nav aria-label={t("categories")}>
+        <select
+          aria-label={t("categories")}
+          value=""
+          onChange={(event) =>
+            document.getElementById(event.target.value)?.scrollIntoView()
+          }
+        >
+          <option value="" disabled>
+            {t("categories")}
+          </option>
+          {sections.map((s, i) => (
+            <option key={i} value={"section-" + i}>
+              {s.title[lang]}
+            </option>
+          ))}
+        </select>
+        {table && (
+          <strong>
+            {t("table")} {table}
+          </strong>
+        )}
+        <select
+          aria-label="Langue / Language / اللغة"
+          value={lang}
+          onChange={(event) => setLang(Number(event.target.value))}
+        >
+          <option value={0}>Français</option>
+          <option value={1}>English</option>
+          <option value={2}>العربية</option>
+        </select>
+      </nav>
+      {problem && (
+        <div className="notice">
+          {t(problem)}{" "}
+          {problem === "error" && (
+            <button onClick={() => location.reload()}>{t("retry")}</button>
+          )}
+        </div>
+      )}
+      {draft.number && (
+        <p role="status" className="notice">
+          {t("success")} № {draft.number}
+        </p>
+      )}
+      <div className="menu">
+        {sections.map(({ title, items }, index) => (
+          <section key={index} id={"section-" + index}>
+            <h2>{title[lang]}</h2>
+            {index === 2 && <p className="side">{t("fries")}</p>}
+            {index === 3 && <p className="side">{t("sides")}</p>}
+            {items.map((item) => (
+              <div key={item.id} className="dish">
+                <strong>
+                  <span>
+                    {item.name[lang]}
+                    {Number(item.id.slice(-2)) <= 24 && (
+                      <button
+                        className="tune"
+                        disabled={!!id || catalog[item.id]?.available === false}
+                        onClick={() =>
+                          setCustom({ key: item.id, editing: false })
+                        }
+                      >
+                        {t("customize")}
+                      </button>
+                    )}
+                  </span>
+                </strong>
+                <span className="price" dir="ltr">
+                  {catalog[item.id]?.available === false
+                    ? ["Épuisé", "Sold out", "نفد"][lang]
+                    : item.price + " ฿"}
+                </span>
+                {controls(item.id, item.name[lang], true)}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+      {count > 0 && (
+        <button className="basket" onClick={() => basket.current?.showModal()}>
+          <span>
+            {t("cart")} · {count}
+          </span>
+          <span>{total} ฿</span>
+        </button>
+      )}
+      <dialog ref={basket} aria-labelledby="basket-title">
+        <h2 id="basket-title">
+          {draft.number ? t("success") + " № " + draft.number : t("cart")}
+        </h2>
+        {table && (
+          <p>
+            {t("table")} {table}
+          </p>
+        )}
+        {selected.map((item) => (
+          <div className="row" key={item.key}>
+            <span>
+              <small>{item.title[lang]}</small>
+              {item.name[lang]}
+              {item.codes.length > 0 && (
+                <small>
+                  {item.codes.map((c) => choices[c][lang]).join(" · ")}
+                </small>
+              )}
+              <b>{cart[item.key] * item.price} ฿</b>
+              {Number(item.id.slice(-2)) <= 24 && (
+                <button
+                  className="tune"
+                  disabled={!!id}
+                  onClick={() => setCustom({ key: item.key, editing: true })}
+                >
+                  {t("edit")}
+                </button>
+              )}
+            </span>
+            {controls(item.key, item.name[lang])}
+          </div>
+        ))}
+        {count > 0 && (
+          <>
+            <div className="row">
+              <strong>{t("total")}</strong>
+              <strong>{total} ฿</strong>
+            </div>
+            <label>
+              {t("note")}
+              <textarea
+                maxLength={200}
+                disabled={!!id}
+                value={note}
+                onChange={(e) => save({ cart, note: e.target.value })}
+              />
+            </label>
+            {problem && <p>{t(problem)}</p>}
+            {failure && <p role="alert">{t(failure)}</p>}
+            {table && (
+              <button
+                className="continue"
+                disabled={
+                  busy ||
+                  (!id &&
+                    selected.some(
+                      (item) => catalog[item.id]?.available === false,
+                    ))
+                }
+                onClick={submit}
+              >
+                {t(busy ? "sending" : id ? "retry" : "send")} · {total} ฿
+              </button>
+            )}
+          </>
+        )}
+        <button className="back" onClick={() => basket.current?.close()}>
+          {t("continue")}
+        </button>
+      </dialog>
+      {custom && target && (
+        <Customize
+          item={target}
+          initial={parseLine(custom.key).codes}
+          lang={lang}
+          editing={custom.editing}
+          quantity={custom.editing ? cart[custom.key] : 1}
+          apply={customize}
+          close={() => setCustom(null)}
+        />
+      )}
+    </main>
+  );
+}

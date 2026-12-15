@@ -1,0 +1,362 @@
+"use client";
+import {
+  useActionState,
+  useState,
+  startTransition,
+  useEffect,
+  useRef,
+} from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { preparePhoto } from "./photo";
+import { saveDay, uploadReceipt } from "./actions";
+import {
+  categories,
+  keys,
+  money,
+  type Day,
+  type Expense,
+  type Category,
+} from "./model";
+
+type Line = Expense & { photo?: File };
+function PhotoLink({ photo, receipt }: { photo?: File; receipt?: string }) {
+  const anchor = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (!photo || !anchor.current) return;
+    const local = URL.createObjectURL(photo);
+    anchor.current.href=local;
+    return () => URL.revokeObjectURL(local);
+  }, [photo]);
+  const href = receipt
+    ? "/manager/receipt?file=" + encodeURIComponent(receipt)
+    : undefined;
+  return href || photo ? (
+    <a ref={anchor} target="_blank" rel="noopener noreferrer" href={href}>
+      Voir la photo ↗
+    </a>
+  ) : null;
+}
+export default function Editor({
+  day,
+  data,
+  legacy,
+  demo,
+}: {
+  day: string;
+  data?: Day;
+  legacy: boolean;
+  demo: boolean;
+}) {
+  const [message, action, pending] = useActionState(saveDay, "");
+  const [lines, setLines] = useState<Line[]>(data?.expenses || []);
+  const [photo, setPhoto] = useState<File>();
+  const [processing, setProcessing] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [problem, setProblem] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const sent = useRef(new WeakMap<File, string>());
+  const [sales, setSales] = useState(data?.sales ?? 0);
+  const [base, setBase] = useState(() =>
+    Object.fromEntries(
+      keys.map((k) => [
+        k,
+        (data?.[k] || 0) -
+          lines.reduce((s, x) => s + (x.category === k ? x.amount : 0), 0),
+      ]),
+    ),
+  );
+  const [adding, setAdding] = useState(false);
+  const [category, setCategory] = useState<Category>("supplies");
+  const [supplier, setSupplier] = useState("");
+  const [invoice, setInvoice] = useState("");
+  const [amount, setAmount] = useState(0);
+  const total = (k: Category) =>
+    base[k] +
+    lines.reduce((sum, x) => sum + (x.category === k ? x.amount : 0), 0);
+  const cost = keys.reduce((s, k) => s + total(k), 0);
+  const baht = {
+    type: "number",
+    min: 0,
+    max: 9999999.99,
+    step: 0.01,
+    inputMode: "decimal" as const,
+  };
+  const satang = (v: string) => Math.round(Number(v) * 100);
+  return (
+    <form
+      className="sb-stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (demo || adding || pending || uploading || processing) return;
+        const form = new FormData(e.currentTarget);
+        setProblem("");
+        setUploading(true);
+        try {
+          const expenses: Expense[] = [];
+          for (const { photo, ...line } of lines) {
+            if (photo) {
+              const data = new FormData();
+              data.set("photo", photo);
+              const name =
+                sent.current.get(photo) ?? (await uploadReceipt(data));
+              if (!name) throw Error();
+              sent.current.set(photo, name);
+              line.receipt = name;
+            }
+            expenses.push(line);
+          }
+          form.set("expenses", JSON.stringify(expenses));
+          startTransition(() => action(form));
+        } catch {
+          setProblem(
+            "Envoi de la photo impossible. La journée n’a pas été enregistrée. Vérifie ta connexion et réessaie.",
+          );
+        } finally {
+          setUploading(false);
+        }
+      }}
+    >
+      <input type="hidden" name="day" value={day} />
+      <input type="hidden" name="revision" value={data?.revision ?? 0} />
+      <fieldset disabled={pending || uploading} className="sb-stack">
+        <input type="hidden" name="legacy" value={legacy ? "yes" : "no"} />
+        <div className="sb-card sb-stack">
+          <h3>Encaissements du jour</h3>
+          <p>Recopie le total GPOS, commandes QR comprises.</p>
+          <div className="sb-fields">
+            <label>
+              Recettes GPOS (฿)
+              <input
+                {...baht}
+                name="sales"
+                required
+                placeholder="0"
+                defaultValue={data ? data.sales / 100 : ""}
+                onChange={(e) => setSales(satang(e.target.value))}
+              />
+            </label>
+            <label>
+              Clients (facultatif)
+              <input
+                type="number"
+                min="0"
+                max="9999"
+                name="guests"
+                defaultValue={data?.guests ?? ""}
+              />
+            </label>
+          </div>
+        </div>
+        <div className="sb-card sb-stack">
+          <h3>Dépenses</h3>
+          <p>
+            Ces montants s’ajoutent aux factures détaillées. Saisis chaque
+            dépense une seule fois.
+          </p>
+          <div className="sb-fields">
+            {keys.map((k) => (
+              <label key={k}>
+                {categories[k]} (฿)
+                <input
+                  {...baht}
+                  required
+                  defaultValue={base[k] / 100}
+                  onChange={(e) =>
+                    setBase({ ...base, [k]: satang(e.target.value) })
+                  }
+                />
+                <input
+                  type="hidden"
+                  name={k}
+                  value={(total(k) / 100).toFixed(2)}
+                />
+              </label>
+            ))}
+          </div>
+          {lines.map((l, i) => (
+            <div className="sb-row" key={i}>
+              <div>
+                <b>{l.supplier}</b>
+                <p>
+                  {categories[l.category]} · {l.invoice || "Sans référence"}
+                </p>
+              </div>
+              <PhotoLink photo={l.photo} receipt={l.receipt} />
+              <b>{money(l.amount)}</b>
+              <button
+                type="button"
+                aria-label={"Retirer " + l.supplier}
+                onClick={() => setLines(lines.filter((_, j) => i !== j))}
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
+          ))}
+          {!legacy && !adding && (
+            <button
+              className="sb-outline"
+              type="button"
+              onClick={() => setAdding(true)}
+            >
+              <Plus />
+              Détailler une facture
+            </button>
+          )}
+          {adding && (
+            <div className="sb-stack">
+              <div className="sb-fields">
+                <label>
+                  Catégorie
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as Category)}
+                  >
+                    {keys.map((k) => (
+                      <option key={k} value={k}>
+                        {categories[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Fournisseur ou libellé
+                  <input
+                    required
+                    maxLength={90}
+                    value={supplier}
+                    onChange={(e) => setSupplier(e.target.value)}
+                  />
+                </label>
+                <label>
+                  N° de facture (facultatif)
+                  <input
+                    maxLength={80}
+                    value={invoice}
+                    onChange={(e) => setInvoice(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Montant (฿)
+                  <input
+                    {...baht}
+                    min={0.01}
+                    required
+                    onChange={(e) =>
+                      setAmount(
+                        e.target.validity.valid ? satang(e.target.value) : 0,
+                      )
+                    }
+                  />
+                </label>
+              </div>
+              <label>
+                Photo de la facture (facultatif)
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                  disabled={processing}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setProcessing(true);
+                    setProblem("");
+                    setPhoto(undefined);
+                    try {
+                      setPhoto(await preparePhoto(file));
+                    } catch {
+                      if (inputRef.current) inputRef.current.value = "";
+                      setProblem(
+                        "Image illisible ou trop grande. Choisis un JPEG ou PNG de moins de 20 Mo.",
+                      );
+                    } finally {
+                      setProcessing(false);
+                    }
+                  }}
+                />
+              </label>
+              {processing && <p role="status">Préparation de la photo…</p>}
+              {photo && (
+                <div className="sb-row">
+                  <PhotoLink key={photo.size} photo={photo} />
+                  <span>{Math.ceil(photo.size / 1024)} Ko</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhoto(undefined);
+                      if (inputRef.current) inputRef.current.value = "";
+                    }}
+                  >
+                    Retirer la photo
+                  </button>
+                </div>
+              )}
+              <p>
+                {demo
+                  ? "Démo · La photo reste sur cet appareil."
+                  : "La photo sera envoyée dans le stockage privé lors de l’enregistrement."}
+              </p>
+              <div className="sb-row">
+                <button
+                  disabled={processing}
+                  type="button"
+                  onClick={() => {
+                    setAdding(false);
+                    setPhoto(undefined);
+                    setProblem("");
+                    setAmount(0);
+                  }}
+                >
+                  Annuler
+                </button>
+                <button
+                  className="sb-primary"
+                  type="button"
+                  disabled={
+                    processing ||
+                    !supplier.trim() ||
+                    amount <= 0 ||
+                    lines.length >= 100
+                  }
+                  onClick={() => {
+                    setLines([
+                      ...lines,
+                      { category, supplier, invoice, amount, photo },
+                    ]);
+                    setAdding(false);
+                    setPhoto(undefined);
+                    setProblem("");
+                    setSupplier("");
+                    setInvoice("");
+                    setAmount(0);
+                  }}
+                >
+                  Ajouter à la journée
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="sb-card sb-stack">
+          <div className="sb-row">
+            <span>Dépenses · {money(cost)}</span>
+            <b>Solde · {money(sales - cost)}</b>
+          </div>
+          {problem && <p role="alert">{problem}</p>}
+          {message && <p role="alert">{message}</p>}
+          <button className="sb-primary" disabled={pending || adding || demo}>
+            {demo
+              ? "Démo · saisie non enregistrée"
+              : uploading
+                ? "Envoi des factures…"
+                : pending
+                  ? "Enregistrement…"
+                  : data
+                    ? "Corriger la journée"
+                    : "Enregistrer la journée"}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}

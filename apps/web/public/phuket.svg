@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240">
+<defs>
+ <linearGradient id="sky" x2="1" y2=".3"><stop stop-color="#102c61"/><stop offset="1" stop-color="#21579e"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#102c61"/><stop offset=".39" stop-color="#102c61" stop-opacity="0"/></linearGradient>
+ <linearGradient id="roof" x2="1" y2=".35"><stop stop-color="#53beea"/><stop offset=".55" stop-color="#1776cf"/><stop offset="1" stop-color="#123b92"/></linearGradient>
+ <g id="win"><path fill="#123d92" d="M0 27V7a7 7 0 0114 0v20"/><path stroke="#3796da" d="M4 5v21M10 5v21"/><path stroke="#07245a" stroke-width="3" d="M-2 27h18"/></g>
+ <g id="flower" fill="#e24276"><circle r="9"/><circle cx="7" cy="5" r="5" fill="#ff798c"/><circle cx="-6" cy="7" r="5" fill="#b01e56"/><circle r="2" fill="#ffdb85"/></g>
+ <g id="leaf" fill="#133b55"><path d="M0 0Q32-42 70-12L56-14 60-10 46-13 51-8 38-12 42-7 32-10 34-5 24-9 25-4 17-6Z"/></g>
+ <g id="palm"><path fill="#142e52" d="M-19 149Q-20 65 0 0Q-11 60-6 149Z"/><use href="#leaf"/><use href="#leaf" transform="rotate(32)"/><use href="#leaf" transform="rotate(66)"/><use href="#leaf" transform="rotate(-32)"/><use href="#leaf" transform="scale(-1 1)"/><use href="#leaf" transform="scale(-1 1) rotate(37)"/><use href="#leaf" transform="scale(-1 1) rotate(64)"/><use href="#leaf" transform="scale(-.8 .8) rotate(-36)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h540v240H0z"/>
+<circle cx="250" cy="111" r="66" fill="#ffcb52"/>
+<path fill="#f3a443" d="M188 132h124q-22 60-92 37Z"/>
+<g fill="none" stroke="#fef3cb" stroke-width="2" stroke-linecap="round"><path d="M137 64q9-2 13 5 5-10 13-9m-45 26q6-2 10 3 2-7 10-7m35-47q6 0 10 5 2-7 11-7"/></g>
+<path fill="#5481b5" d="M0 135l96-26 80 17 45 26H0m240-2 75-36 104 42Z"/>
+<path fill="#1e76ab" d="M0 148h540v92H0z"/>
+<path stroke="#7ab5d2" stroke-width="2" d="M65 163h88m-52 15h34m28-20h35m-44 36h41m-87 13h68m4-24h25m-87 40h29"/>
+<path fill="#fff5d5" d="M159 173l16-25v25zm19-19 9 19h-9zm-24 22h36l-7 4h-24z"/>
+<use href="#palm" transform="translate(462 59) scale(1.16)"/>
+<path fill="#b7d2ec" d="M260 240V139h45v-27h41v128"/>
+<path fill="#fff9e6" d="M314 240V95h84v145"/><path fill="#b6d2ed" d="M398 95l30 12v133h-30z"/>
+<path fill="url(#roof)" d="M313 95q0-34 42-48 44 14 44 48Z"/>
+<path d="M355 48V31" stroke="#ffda77" stroke-width="2"/><circle cx="355" cy="38" r="4" fill="#ffda77"/>
+<path stroke="#153b85" stroke-width="5" d="M309 95h93m-92 10h89"/>
+<use href="#win" x="325" y="115"/><use href="#win" x="349" y="115"/><use href="#win" x="373" y="115"/>
+<path fill="#fef9eb" d="M218 240v-79h31v-29h61v108"/><path fill="#a2c8e8" d="M310 132l25 16v92h-25z"/>
+<path stroke="#184785" stroke-width="4" d="M246 132h67m-98 29h34"/>
+<use href="#win" x="259" y="144"/><use href="#win" x="284" y="144"/>
+<path fill="#c6dff0" d="M159 240v-10h18v-10h18v-10h18v-10h18v-10h18v-10h18v60"/>
+<path fill="#fffaf0" d="M303 240v-70h81v-37h156v107"/><path fill="#b7d5e9" d="M384 134l-29 20v16h29"/>
+<path stroke="#184785" stroke-width="6" d="M381 134h159m-241 36h85"/>
+<use href="#win" x="317" y="187"/><use href="#win" x="343" y="187"/>
+<path fill="url(#roof)" stroke="#123478" stroke-width="5" d="M400 240v-52a32 32 0 0164 0v52"/>
+<path stroke="#12428a" stroke-width="2" d="M432 157v83m-24-54h48"/><g fill="#ffc859"><circle cx="423" cy="210" r="3"/><circle cx="441" cy="210" r="3"/></g>
+<path fill="#09445b" d="M540 60q-29 2-20 26-42-14-35 22-26-13-34 11-29-12-17 11 15-3 31 16 24-7 22 17-20 4-5 29 17 16-3 48h61Z"/>
+<g><use href="#flower" x="528" y="81"/><use href="#flower" x="508" y="97"/><use href="#flower" x="523" y="107"/><use href="#flower" x="489" y="118"/><use href="#flower" x="469" y="113"/><use href="#flower" x="453" y="129"/><use href="#flower" x="480" y="141"/><use href="#flower" x="504" y="136"/><use href="#flower" x="498" y="158"/><use href="#flower" x="489" y="181"/><use href="#flower" x="519" y="177"/><use href="#flower" x="511" y="203"/><use href="#flower" x="496" y="221"/><use href="#flower" x="535" y="152"/></g>
+<use href="#palm" transform="translate(262 111) scale(.56)"/>
+<path fill="url(#fade)" d="M0 0h540v240H0z"/>
+</svg>

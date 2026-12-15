@@ -1,0 +1,344 @@
+[
+  {
+    "title": [
+      "Entrées",
+      "Starters",
+      "المقبلات"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000001",
+        "name": [
+          "Salade tunisienne",
+          "Tunisian salad",
+          "سلطة تونسية"
+        ],
+        "price": 150
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000002",
+        "name": [
+          "Brik tunisien",
+          "Tunisian brik",
+          "بريك تونسي"
+        ],
+        "price": 200
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000003",
+        "name": [
+          "Brik au poulet",
+          "Chicken brik",
+          "بريك بالدجاج"
+        ],
+        "price": 200
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000004",
+        "name": [
+          "Salade méchouia",
+          "Grilled vegetable salad",
+          "سلطة مشوية"
+        ],
+        "price": 240
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000005",
+        "name": [
+          "Tajine tunisien",
+          "Tunisian tajine",
+          "طاجن تونسي"
+        ],
+        "price": 120
+      }
+    ]
+  },
+  {
+    "title": [
+      "Plats traditionnels",
+      "Traditional dishes",
+      "الأطباق التقليدية"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000006",
+        "name": [
+          "Loubia à la viande",
+          "Beans with meat",
+          "فاصوليا باللحم"
+        ],
+        "price": 320
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000007",
+        "name": [
+          "Jilbena",
+          "Pea stew",
+          "يخنة البازلاء"
+        ],
+        "price": 360
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000008",
+        "name": [
+          "Pâtes tunisiennes",
+          "Tunisian pasta",
+          "معكرونة تونسية"
+        ],
+        "price": 380
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000009",
+        "name": [
+          "Couscous",
+          "Couscous",
+          "كسكس"
+        ],
+        "price": 480
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000010",
+        "name": [
+          "Mloukhiya",
+          "Molokhia",
+          "ملوخية"
+        ],
+        "price": 360
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000011",
+        "name": [
+          "Keftaji",
+          "Keftaji",
+          "كفتاجي"
+        ],
+        "price": 300
+      }
+    ]
+  },
+  {
+    "title": [
+      "Sandwichs grillés",
+      "Grilled sandwiches",
+      "الشطائر المشوية"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000012",
+        "name": [
+          "Brochette de poulet",
+          "Chicken skewer",
+          "شطيرة شيش الدجاج"
+        ],
+        "price": 300
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000013",
+        "name": [
+          "Sandwich bœuf Wagyu",
+          "Wagyu beef",
+          "شطيرة لحم واغيو"
+        ],
+        "price": 370
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000014",
+        "name": [
+          "Kefta",
+          "Kofta",
+          "شطيرة كفتة"
+        ],
+        "price": 350
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000015",
+        "name": [
+          "Merguez",
+          "Merguez",
+          "شطيرة مرقاز"
+        ],
+        "price": 350
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000016",
+        "name": [
+          "Sandwich mixte",
+          "Mixed sandwich",
+          "شطيرة مشكلة"
+        ],
+        "price": 450
+      }
+    ]
+  },
+  {
+    "title": [
+      "Grillades",
+      "Grill",
+      "المشويات"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000017",
+        "name": [
+          "Brochettes de poulet",
+          "Chicken skewers",
+          "أسياخ دجاج"
+        ],
+        "price": 360
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000018",
+        "name": [
+          "Brochettes de bœuf Wagyu",
+          "Wagyu beef skewers",
+          "أسياخ لحم واغيو"
+        ],
+        "price": 470
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000019",
+        "name": [
+          "Merguez",
+          "Merguez",
+          "نقانق مرقاز مشوية"
+        ],
+        "price": 450
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000020",
+        "name": [
+          "Kefta",
+          "Kofta",
+          "كفتة مشوية"
+        ],
+        "price": 450
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000021",
+        "name": [
+          "Grillade mixte",
+          "Mixed grill",
+          "مشاوي مشكلة"
+        ],
+        "price": 600
+      }
+    ]
+  },
+  {
+    "title": [
+      "Spécialités",
+      "Specialties",
+      "أطباق مميزة"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000022",
+        "name": [
+          "Chapati tunisien",
+          "Tunisian chapati",
+          "شباتي تونسي"
+        ],
+        "price": 350
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000023",
+        "name": [
+          "Fricassé tunisien",
+          "Tunisian fricassé",
+          "فريكاسي تونسي"
+        ],
+        "price": 150
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000024",
+        "name": [
+          "Frites maison",
+          "Homemade fries",
+          "بطاطس مقلية منزلية"
+        ],
+        "price": 100
+      }
+    ]
+  },
+  {
+    "title": [
+      "Desserts",
+      "Desserts",
+      "الحلويات"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000025",
+        "name": [
+          "Tiramisu Nutella",
+          "Nutella tiramisu",
+          "تيراميسو بالنوتيلا"
+        ],
+        "price": 150
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000026",
+        "name": [
+          "Tiramisu spéculoos",
+          "Speculoos tiramisu",
+          "تيراميسو بسكويت سبيكولوس"
+        ],
+        "price": 150
+      }
+    ]
+  },
+  {
+    "title": [
+      "Boissons",
+      "Drinks",
+      "المشروبات"
+    ],
+    "items": [
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000027",
+        "name": [
+          "Café",
+          "Coffee",
+          "قهوة"
+        ],
+        "price": 60
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000028",
+        "name": [
+          "Eau",
+          "Water",
+          "ماء"
+        ],
+        "price": 40
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000029",
+        "name": [
+          "Coca-Cola",
+          "Coca-Cola",
+          "كوكا كولا"
+        ],
+        "price": 70
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000030",
+        "name": [
+          "Fanta orange",
+          "Orange Fanta",
+          "فانتا برتقال"
+        ],
+        "price": 70
+      },
+      {
+        "id": "a86b5e7a-18d1-4890-8d70-000000000031",
+        "name": [
+          "Sprite",
+          "Sprite",
+          "سبرايت"
+        ],
+        "price": 70
+      }
+    ]
+  }
+]

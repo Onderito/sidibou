@@ -1,0 +1,16 @@
+.panel {max-width:540px; padding:24px; min-height:100vh; border-top:8px solid var(--gold)}
+.panel h1 {font:bold italic 42px Georgia;text-align:center}
+.panel h1+p {text-align:center;letter-spacing:2px;font-size:12px;font-weight:bold;border-bottom:1px solid var(--gold);padding-bottom:20px}
+.panel p {margin:12px 0;font-size:15px}
+.panel form {display:grid;gap:14px;margin-top:22px}
+.panel h3 {font:bold 24px Georgia}
+.panel label {display:grid;gap:5px;font-weight:bold;font-size:14px;min-width:0}
+.panel input,.panel button {padding:11px 14px;border-radius:10px;font-size:16px;min-width:0;width:100%}
+.panel input {background:white;border:1px solid #bcbdc8;font-weight:normal}
+.panel button {background:var(--sun);color:var(--navy);font-weight:bold}
+.panel .date {grid-template-columns:1fr auto;align-items:end}
+.total {background:var(--navy);color:white;padding:10px 20px;margin-top:20px;border-radius:16px}
+.total strong {color:var(--sun);font: bold 34px Georgia}
+.panel .exit {background:transparent;text-decoration:underline}
+.panel [role=alert] {color:var(--red)}
+.panel [role=status] {color:#116341}
