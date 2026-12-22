@@ -2,6 +2,10 @@ import { Suspense } from "react";
 import { login, logout, readDashboard } from "./actions";
 import Dashboard from "./dashboard";
 import { sample } from "./model";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
+import { Flags, Language } from "./lang";
+import { translate, type Lang } from "./translate";
 import "./manager.css";
 
 export const metadata = {
@@ -11,6 +15,10 @@ export const metadata = {
 
 async function Journal({ searchParams }: PageProps<"/manager">) {
   const params = await searchParams;
+  await connection();
+  const lang: Lang =
+    (await cookies()).get("sb_lang")?.value === "th" ? "th" : "fr";
+  const t = (text: string) => translate(lang, text);
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Bangkok",
   }).format(new Date());
@@ -26,75 +34,86 @@ async function Journal({ searchParams }: PageProps<"/manager">) {
   const data = demo ? sample(day) : await readDashboard(day);
   if (!data)
     return (
-      <div className="sb-login">
-        <div className="sb-cover" />
-        <div className="sb-stack">
-          <h1>Sidi Bou</h1>
-          {data === null ? (
-            <form action={login} className="sb-stack">
-              <h3>Accès privé</h3>
-              <label>
-                Adresse e-mail
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  required
-                />
-              </label>
-              <label>
-                Mot de passe
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </label>
-              {params.error && (
+      <Language lang={lang}>
+        <div className="sb-login">
+          <div className="sb-cover" />
+          <div className="sb-stack">
+            <div className="sb-row">
+              <h1>Sidi Bou</h1>
+              <Flags />
+            </div>
+            {data === null ? (
+              <form action={login} className="sb-stack">
+                <h3>{t("Accès privé")}</h3>
+                <label>
+                  {t("Adresse e-mail")}
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="username"
+                    required
+                  />
+                </label>
+                <label>
+                  {t("Mot de passe")}
+                  <input
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
+                {params.error && (
+                  <p role="alert">
+                    {t("Connexion impossible. Vérifie tes identifiants.")}
+                  </p>
+                )}
+                <button className="sb-primary">{t("Se connecter")}</button>
+                <p>{t("Tu resteras connecté sur cet appareil.")}</p>
+              </form>
+            ) : (
+              <form action={logout}>
                 <p role="alert">
-                  Connexion impossible. Vérifie tes identifiants.
+                  {t("Accès indisponible. Vérifie ta connexion et tes droits.")}
                 </p>
-              )}
-              <button className="sb-primary">Se connecter</button>
-            </form>
-          ) : (
-            <form action={logout}>
-              <p role="alert">
-                Accès indisponible. Vérifie ta connexion et tes droits.
-              </p>
-              <button>Se déconnecter</button>
-            </form>
-          )}
-          <a href="?demo=1">Explorer la démo</a>
+                <a className="sb-primary" href="/manager">
+                  {t("Réessayer")}
+                </a>{" "}
+                <button>{t("Se déconnecter")}</button>
+              </form>
+            )}
+            <a href="?demo=1">{t("Explorer la démo")}</a>
+          </div>
         </div>
-      </div>
+      </Language>
     );
   return (
-    <Dashboard
-      key={
-        day +
-        String(demo) +
-        (params.saved || "") +
-        String(
-          data.days.find(
-            (d: { business_day: string }) => d.business_day === day,
-          )?.revision ?? 0,
-        )
-      }
-      day={day}
-      today={today}
-      data={data}
-      demo={demo}
-      saved={params.saved === "1"}
-    />
+    <Language lang={lang}>
+      <Dashboard
+        key={
+          day +
+          String(demo) +
+          (params.saved || "") +
+          String(
+            data.days.find(
+              (d: { business_day: string }) => d.business_day === day,
+            )?.revision ?? 0,
+          )
+        }
+        day={day}
+        today={today}
+        data={data}
+        demo={demo}
+        saved={params.saved === "1"}
+      />
+    </Language>
   );
 }
 
 export default function Manager(props: PageProps<"/manager">) {
   return (
     <div className="sb-manager">
-      <Suspense fallback={<p>Ouverture du journal…</p>}>
+      <Suspense fallback={<p>Sidi Bou…</p>}>
         <Journal {...props} />
       </Suspense>
     </div>

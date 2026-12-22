@@ -37,19 +37,24 @@ export type Snapshot = {
   profile: { name: string; target: number };
   legacy?: boolean;
 };
-export const money = (v: number) =>
-  (v / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " ฿";
+export const money = (v: number, lang = "fr") =>
+  (v / 100).toLocaleString(lang === "th" ? "th-TH" : "fr-FR", {
+    maximumFractionDigits: 2,
+  }) + " ฿";
 export const date = (day: string, n = 0) =>
   new Date(Date.parse(day + "T12:00:00Z") + n * 86400000)
     .toISOString()
     .slice(0, 10);
-export const pretty = (day: string, short = false) =>
-  new Date(day + "T12:00:00Z").toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: short ? "short" : "long",
-    year: short ? undefined : "numeric",
-    timeZone: "Asia/Bangkok",
-  });
+export const pretty = (day: string, short = false, lang = "fr") =>
+  new Date(day + "T12:00:00Z").toLocaleDateString(
+    lang === "th" ? "th-TH-u-ca-gregory" : "fr-FR",
+    {
+      day: "numeric",
+      month: short ? "short" : "long",
+      year: short ? undefined : "numeric",
+      timeZone: "Asia/Bangkok",
+    },
+  );
 export function sample(day: string): Snapshot {
   const days = Array.from({ length: 31 }, (_, i) => {
     const sales =

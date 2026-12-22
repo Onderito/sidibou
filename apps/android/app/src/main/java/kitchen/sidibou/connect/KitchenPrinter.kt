@@ -16,9 +16,12 @@ class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, priv
     enum class Stage { OPEN, CLAIM, TRANSFER }
     class Failure(val stage: Stage, val sent: Int = 0) : Exception("$stage, $sent")
 
+    val model = "%04X:%04X:%d".format(device.vendorId, device.productId, intf.id)
     override fun toString() = "%04X:%04X · USB %d".format(device.vendorId, device.productId, intf.id)
 
     companion object {
+        private val port = Any()
+
         fun find(manager: UsbManager): List<KitchenPrinter> = manager.deviceList.values.flatMap { device ->
             (0 until device.interfaceCount).mapNotNull { index ->
                 val intf = device.getInterface(index)
@@ -73,12 +76,14 @@ class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, priv
                 }
             }
             bitmap.recycle()
-            bytes.write(byteArrayOf(10,10,10))
+            // Feed the last line past the cutter.
+            repeat(8) { bytes.write(10) }
             return bytes.toByteArray()
         }
     }
 
-    fun send(manager: UsbManager, data: ByteArray) {
+    /** One transfer at a time in this app. The interface is released at once for GPOS. */
+    fun send(manager: UsbManager, data: ByteArray) = synchronized(port) {
         val connection = manager.openDevice(device) ?: throw Failure(Stage.OPEN)
         try {
             if (!connection.claimInterface(intf, false)) throw Failure(Stage.CLAIM)

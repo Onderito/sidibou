@@ -797,3 +797,60 @@ body:has(.sb-manager) {
     max-width: 100%;
   }
 }
+
+.sb-lang-root {
+  display: contents;
+}
+.sb-manager [lang="th"] :is(h1, h3, .sb-brand, small, p) {
+  letter-spacing: 0;
+}
+.sb-manager [lang="th"] :is(h1, h3) {
+  line-height: 1.45;
+}
+.sb-flags {
+  display: flex;
+  gap: 4px;
+}
+.sb-manager .sb-flags button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0 !important;
+  justify-content: center;
+  border-radius: 10px;
+  opacity: 0.6;
+}
+.sb-manager .sb-flags button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px #ffcb45;
+}
+.sb-manager .sb-flags svg {
+  flex: none;
+  width: 27px;
+  height: 18px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #0002;
+}
+@media (max-width: 880px) {
+  .sb-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+@media (max-width: 880px) {
+  .sb-brand span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 600px) {
+  .sb-account {
+    gap: 4px;
+  }
+  .sb-manager .sb-flags button {
+    width: 38px;
+  }
+  .sb-manager .sb-account :is(a, form button) {
+    font-size: 11px !important;
+    max-width: 78px;
+  }
+}

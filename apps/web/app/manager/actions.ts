@@ -4,8 +4,8 @@ import { receiptRequest } from "./storage";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { access as session, refresh, readTokens, tokenCookies } from "./session";
 
-const session = "sb_manager";
 const path = "/manager";
 
 async function request(endpoint: string, data: object, token?: string) {
@@ -36,25 +36,27 @@ export async function login(form: FormData) {
     password: form.get("password"),
   });
   if (!response?.ok) redirect(path + "?error=login");
-  const { access_token, expires_in } = await response.json();
-  (await cookies()).set(session, access_token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path,
-    maxAge: Math.min(3600, expires_in),
-  });
+  const tokens = readTokens(await response.json());
+  if (!tokens) redirect(path + "?error=login");
+  const jar = await cookies();
+  for (const cookie of tokenCookies(tokens)) jar.set(cookie);
   redirect(path);
 }
 
 export async function logout() {
-  (await cookies()).set(session, "", { path, maxAge: 0 });
+  const jar = await cookies();
+  const token = jar.get(session)?.value;
+  // End this device only, the other ones stay signed in.
+  if (token) await request("/auth/v1/logout?scope=local", {}, token);
+  for (const name of [session, refresh]) jar.set(name, "", { path, maxAge: 0 });
   redirect(path);
 }
 
 export async function readDashboard(day: string) {
-  const token = (await cookies()).get(session)?.value;
-  if (!token) return null;
+  const jar = await cookies();
+  const token = jar.get(session)?.value;
+  // Still signed in, but the renewal did not go through: offer a retry, not a login.
+  if (!token) return jar.get(refresh)?.value ? false : null;
   const result = await request(
     "/rest/v1/rpc/manager_dashboard",
     { p_day: day },
@@ -193,13 +195,22 @@ export async function tableAction(
   return { tables };
 }
 
-export async function pairingAction(action: "approve"|"revoke"|"list", code: string) {
+export async function pairingAction(action: "approve"|"revoke"|"list"|"print_on"|"print_off", code: string) {
   const token = (await cookies()).get(session)?.value;
-  if (!token || !["approve","revoke","list"].includes(action) || typeof code !== "string" ||
+  if (!token || !["approve","revoke","list","print_on","print_off"].includes(action) || typeof code !== "string" ||
     (action !== "list" && !/^[0-9A-F]{16}$/.test(code))) return null;
   const response = await request("/rest/v1/rpc/manager_pair",{p_action:action,p_code:code},token);
   if (!response?.ok) return null;
-  return await response.json() as {code:string;connected:boolean}[];
+  return await response.json() as {code:string;connected:boolean;prints:boolean}[];
+}
+
+export async function queueAction(action: "waiting"|"dismiss"|"printed"|"reprint", order: number|null) {
+  const token = (await cookies()).get(session)?.value;
+  if (!token || !["waiting","dismiss","printed","reprint"].includes(action) ||
+    (action !== "waiting" && !Number.isSafeInteger(order))) return null;
+  const response = await request("/rest/v1/rpc/manager_queue",{p_action:action,p_order:order},token);
+  if (!response?.ok) return null;
+  return await response.json() as {count:number;last:number|null};
 }
 
 export async function installationCode() {

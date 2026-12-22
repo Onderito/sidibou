@@ -71,14 +71,18 @@ export default function Install(props: PageProps<"/install">) {
             <strong>OK</strong>.
           </li>
           <li>
-            Si rien ne sort, touchez <strong>Envoyer le diagnostic</strong> et
-            transmettez-le au responsable.
+            Si le ticket sort, touchez{" "}
+            <strong>Connecter la caisse au restaurant</strong> et envoyez le
+            code affiché au responsable.
+          </li>
+          <li>
+            Une fois le code accepté, touchez{" "}
+            <strong>Démarrer l’impression automatique</strong>.
           </li>
         </ol>
         <aside>
           Si la caisse bloque l’installation, contactez son fournisseur. Faites
-          les essais papier hors service et vérifiez GPOS avant et après chaque
-          essai.
+          les essais papier hors service.
         </aside>
       </div>
     </main>

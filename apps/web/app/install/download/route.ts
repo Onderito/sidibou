@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { authorized, permit } from "../access";
+import { apk } from "../apk";
 import release from "../release.json";
 const headers = {
   "Cache-Control": "private, no-store",
@@ -39,42 +39,14 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   if (!authorized(request.cookies.get("sb_apk")?.value || ""))
     return redirect("/install?error=code");
-  const url = process.env.SUPABASE_URL;
-  const apikey = process.env.SUPABASE_SECRET_KEY;
-  const fail = () => redirect("/install?error=file");
-  if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !apikey)
-    return fail();
-  try {
-    const result = await fetch(
-      url +
-        "/storage/v1/object/authenticated/" +
-        release.bucket +
-        "/" +
-        release.file,
-      {
-        headers: { apikey },
-        signal: AbortSignal.timeout(25000),
-        cache: "no-store",
-        redirect: "error",
-      },
-    );
-    if (!result.ok) return fail();
-    const data = await result.arrayBuffer();
-    if (
-      data.byteLength !== release.bytes ||
-      createHash("sha256").update(Buffer.from(data)).digest("hex") !==
-        release.sha256
-    )
-      return fail();
-    return new Response(data, {
-      headers: {
-        ...headers,
-        "Content-Type": "application/vnd.android.package-archive",
-        "Content-Disposition": 'attachment; filename="' + release.file + '"',
-        "Content-Length": String(data.byteLength),
-      },
-    });
-  } catch {
-    return fail();
-  }
+  const data = await apk();
+  if (!data) return redirect("/install?error=file");
+  return new Response(data, {
+    headers: {
+      ...headers,
+      "Content-Type": "application/vnd.android.package-archive",
+      "Content-Disposition": 'attachment; filename="' + release.file + '"',
+      "Content-Length": String(data.byteLength),
+    },
+  });
 }

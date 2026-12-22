@@ -147,3 +147,27 @@ Retour de Phuket sur l’application installée : imprimante branchée, aucun ef
 Nouvel écran d’accueil avec un seul bouton « Imprimer un test » : détection automatique, demande d’autorisation USB, envoi, puis question « Le ticket est sorti ? ». Messages distincts si aucun appareil, appareil non reconnu, autorisation refusée, ouverture impossible, interface occupée ou transfert interrompu. Prise d’interface toujours sans forcer, aucune relance automatique. Diagnostic complété par le résultat du dernier test. Jumelage et anciens essais déplacés dans « Jumelage et réglages avancés ». L’impression automatique des commandes reste inactive sur une caisse jumelée.
 
 Compilation, lint Android et PrintCycleTest réussis. Sur émulateur API 37 sans USB : ouverture, message d’absence d’imprimante, diagnostic, écran avancé et mise à jour depuis la 0.5 vérifiés. Autorisation USB, envoi et sortie papier non testables sur émulateur. Test d’acceptation hors service : ticket GPOS, « Imprimer un test », constat du papier, puis nouveau ticket GPOS. APK 0.6 déposé dans le stockage privé après accord du propriétaire (accès public et anonyme refusés), publication du site par main.
+
+Résultat du 22 décembre 2026, rapporté par le propriétaire : 0.6 installée sur la caisse à Phuket, ticket texte « SIDI BOU TEST » sorti sur papier. Partage USB validé pour un envoi texte. Restent à confirmer l'impression GPOS après ce test, puis le ticket bitmap thaï / arabe à 384 points (lisibilité, sens de lecture, marges).
+
+Résultat complémentaire du 22 décembre 2026, rapporté par le propriétaire : ticket thaï / arabe sorti et validé, reçu GPOS imprimé ensuite. GPOS et Sidi Bou Connect tournent sur la même machine.
+
+### Sidi Bou Connect 0.7 — impression automatique, préparée localement
+Service Android au premier plan pour imprimer pendant que GPOS reste affiché. Reprise au redémarrage et après mise à jour. L’autorisation USB peut être à redonner après un redémarrage ou un débranchement (alerte sonore, puis OK dans l’application). Aucune association USB par défaut n’est déclarée, afin de ne pas prendre la place de GPOS.
+
+Migration 20261222000100 : une seule caisse autorisée à imprimer, activation séparée du jumelage dans Manager, réservation et accusé rejouables sans doublon, états « imprimée » (papier constaté) et « écartée ». Ticket douteux : question sur la caisse ou boutons dans Manager, jamais de réimpression sans réponse humaine. Imprimante occupée avant le premier octet : nouvel essai automatique, rien n’ayant été envoyé.
+
+Mises à jour suivantes sans code : une caisse jumelée télécharge la version publiée depuis /install/update avec son identifiant, puis Android demande confirmation. L’ancien mode automatique manuel et la saisie de clés sont retirés de l’application.
+
+Tests : cinq scénarios SQL sur PGlite, PrintLoopTest (ordre, réponse perdue, accusé perdu, imprimante occupée, transfert partiel, arrêt brutal, stockage plein), compilation et lint Android, TypeScript et ESLint. Sur émulateur : code de jumelage, reprise en arrière-plan après mise à jour, question sur un ticket douteux, refus d’une caisse inconnue par le serveur. Non testés : impression réelle par le service, cohabitation avec GPOS au même instant, redémarrage du SUNMI, mise à jour depuis l’application, écrans Manager en session connectée.
+
+Mise en service après accord : migration dans SQL Editor, dépôt de l’APK, publication, installation 0.7 avec un dernier code, jumelage, activation. Test d’acceptation hors service : trois commandes fictives sur la table de test pendant que GPOS est affiché, trois tickets sans doublon, un reçu GPOS imprimé entre deux commandes, puis redémarrage de la caisse et une quatrième commande.
+
+### Manager en français et thaï, connexion conservée — 22 décembre 2026
+Le propriétaire indique que le restaurant ne veut plus utiliser GPOS. Point ouvert avant l’arrêt de GPOS : Sidi Bou ne gère ni encaissement, ni addition ou reçu client, ni prise de commande dédiée au personnel. Périmètre du remplacement et obligations locales sur les reçus à valider avec le propriétaire.
+
+Manager : choix français / thaï par drapeaux, mémorisé par appareil, noms de plats thaïs repris de la migration du menu. Traductions à faire relire à Phuket. Connexion renouvelée automatiquement (cookie HTTP uniquement, 400 jours prolongés à chaque renouvellement). Déconnexion volontaire, effacement des cookies ou révocation Supabase demandent à nouveau les identifiants. Tout utilisateur de l’appareil accède donc aux recettes.
+
+Connect 0.7 : bouton vers Manager, reprise de l’impression à l’ouverture si Android a arrêté le service, textes sans GPOS. Tests : renouvellement, panne, révocation et langue sur faux serveur local, six rubriques thaïes à 375 px sans débordement, reprise du service sur émulateur. Connexion réelle de plus d’une heure à vérifier en production.
+
+Mise en ligne du 22 décembre 2026, après accord du propriétaire : migration 20261222000100 exécutée par lui dans SQL Editor, présence de manager_queue et refus anonyme vérifiés en ligne. APK 0.7 déposé en privé, site publié par main. Aucune caisse autorisée à imprimer à ce stade. Essais sur la caisse prévus le lendemain hors service, GPOS conservé en secours. Encaissement et reçu client à construire ; TVA, moyens de paiement, prix du sandwich poulet (280 ฿ sur GPOS, 300 ฿ dans Sidi Bou) et Ice Tea à confirmer.

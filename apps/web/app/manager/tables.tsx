@@ -2,9 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { QrCode, Download, Printer, RotateCw } from "lucide-react";
 import { tableAction } from "./actions";
+import { useLang } from "./lang";
 
 type Table = { label: string; token: string; active: boolean };
 function Code({ table, demo }: { table: Table; demo: boolean }) {
+  const { t } = useLang();
   const ref = useRef<HTMLCanvasElement>(null);
   const [url, setUrl] = useState("");
   const [failed, fail] = useState(false);
@@ -41,7 +43,7 @@ function Code({ table, demo }: { table: Table; demo: boolean }) {
       c.fillText("Sidi Bou", 500, 143);
       c.font = "bold 32px Arial";
       c.fillText("TUNISIAN KITCHEN & GRILL", 500, 205);
-      const size = Math.min(800,code.width);
+      const size = Math.min(800, code.width);
       c.drawImage(code, (1000 - size) / 2, 630 - size / 2, size, size);
       c.font = "bold 60px Arial";
       c.fillText("Table " + table.label, 500, 1100, 875);
@@ -84,20 +86,23 @@ function Code({ table, demo }: { table: Table; demo: boolean }) {
   return (
     <div className="sb-stack sb-print-code">
       {failed && (
-        <p role="alert">Impossible de générer le QR. Recharge la page.</p>
+        <p role="alert">
+          {t("Impossible de générer le QR. Recharge la page.")}
+        </p>
       )}
       <canvas
         ref={ref}
         width="1000"
         height="1320"
-        aria-label={"QR de la table " + table.label}
+        aria-label={t("QR de la table") + " " + table.label}
       />
       {url && (
         <>
           {local && !demo && (
             <p>
-              Sur ce Mac, le QR pointe vers le serveur local. Génère les
-              exemplaires du restaurant depuis le site HTTPS après déploiement.
+              {t(
+                "Sur ce Mac, le QR pointe vers le serveur local. Génère les exemplaires du restaurant depuis le site HTTPS après déploiement.",
+              )}
             </p>
           )}
           <div className="sb-row">
@@ -107,10 +112,10 @@ function Code({ table, demo }: { table: Table; demo: boolean }) {
             </button>
             <button className="sb-outline" onClick={() => window.print()}>
               <Printer size={18} />
-              Imprimer
+              {t("Imprimer")}
             </button>
             <a target="_blank" rel="noreferrer" href={url}>
-              Ouvrir le menu
+              {t("Ouvrir le menu")}
             </a>
           </div>
         </>
@@ -119,6 +124,7 @@ function Code({ table, demo }: { table: Table; demo: boolean }) {
   );
 }
 export default function Tables({ demo }: { demo: boolean }) {
+  const { t } = useLang();
   const [rows, setRows] = useState<Table[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -129,16 +135,21 @@ export default function Tables({ demo }: { demo: boolean }) {
     if (
       action === "renew" &&
       !confirm(
-        "Renouveler le QR de la table " +
+        t("Renouveler le QR de la table") +
+          " " +
           row?.label +
-          " ? Tous les anciens exemplaires cesseront de fonctionner.",
+          " " +
+          t("? Tous les anciens exemplaires cesseront de fonctionner."),
       )
     )
       return;
     if (
       action === "disable" &&
       !confirm(
-        "Bloquer les nouvelles commandes de la table " + row?.label + " ?",
+        t("Bloquer les nouvelles commandes de la table") +
+          " " +
+          row?.label +
+          " ?",
       )
     )
       return;
@@ -156,7 +167,7 @@ export default function Tables({ demo }: { demo: boolean }) {
         row?.token,
       );
       if (!result.tables) {
-        setMessage(result.error || "Action non confirmée.");
+        setMessage(t(result.error || "Action non confirmée."));
         show("");
         return;
       }
@@ -164,7 +175,7 @@ export default function Tables({ demo }: { demo: boolean }) {
       show(action === "create" ? name.trim() : row?.label || "");
       if (action === "create") setName("");
     } catch {
-      setMessage("Connexion interrompue. Actualise les tables.");
+      setMessage(t("Connexion interrompue. Actualise les tables."));
       show("");
     } finally {
       setBusy(false);
@@ -172,10 +183,11 @@ export default function Tables({ demo }: { demo: boolean }) {
   }
   return (
     <div className="sb-card sb-stack sb-tables">
-      <h3>Tables et QR codes</h3>
+      <h3>{t("Tables et QR codes")}</h3>
       <p>
-        Chaque QR permet de commander à une table. Garde les liens privés
-        jusqu’au service.
+        {t(
+          "Chaque QR permet de commander à une table. Garde les liens privés jusqu’au service.",
+        )}
       </p>
       <button
         className="sb-primary"
@@ -184,10 +196,10 @@ export default function Tables({ demo }: { demo: boolean }) {
       >
         <QrCode size={20} />
         {busy
-          ? "Chargement…"
+          ? t("Chargement…")
           : rows
-            ? "Actualiser les tables"
-            : "Gérer les tables"}
+            ? t("Actualiser les tables")
+            : t("Gérer les tables")}
       </button>
       {message && <p role="alert">{message}</p>}
       {rows && !demo && (
@@ -199,48 +211,50 @@ export default function Tables({ demo }: { demo: boolean }) {
           }}
         >
           <label>
-            Nouvelle table
+            {t("Nouvelle table")}
             <input
               maxLength={24}
-              placeholder="Ex. Terrasse 2"
+              placeholder={t("Ex. Terrasse 2")}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
           <button className="sb-outline" disabled={!name.trim() || busy}>
-            Créer la table
+            {t("Créer la table")}
           </button>
         </form>
       )}
-      {rows?.map((t) => (
-        <div className="sb-stack" key={t.token}>
+      {rows?.map((row) => (
+        <div className="sb-stack" key={row.token}>
           <button
             className="sb-row"
             disabled={busy}
-            onClick={() => show(open === t.label ? "" : t.label)}
-            aria-expanded={open === t.label}
+            onClick={() => show(open === row.label ? "" : row.label)}
+            aria-expanded={open === row.label}
           >
-            <b>Table {t.label}</b>
+            <b>
+              {t("Table")} {row.label}
+            </b>
             <span>
-              {t.active ? "Active" : "Désactivée"}{" "}
-              {open === t.label ? "−" : "+"}
+              {row.active ? t("Active") : t("Désactivée")}{" "}
+              {open === row.label ? "−" : "+"}
             </span>
           </button>
-          {open === t.label && (
+          {open === row.label && (
             <>
-              {t.active && <Code table={t} demo={demo} />}
+              {row.active && <Code table={row} demo={demo} />}
               {!demo && (
                 <div className="sb-row">
                   <button
                     disabled={busy}
-                    onClick={() => run(t.active ? "disable" : "enable", t)}
+                    onClick={() => run(row.active ? "disable" : "enable", row)}
                   >
-                    {t.active ? "Désactiver" : "Réactiver"}
+                    {row.active ? t("Désactiver") : t("Réactiver")}
                   </button>
-                  <button disabled={busy} onClick={() => run("renew", t)}>
+                  <button disabled={busy} onClick={() => run("renew", row)}>
                     <RotateCw size={16} />
-                    Renouveler le QR
+                    {t("Renouveler le QR")}
                   </button>
                 </div>
               )}

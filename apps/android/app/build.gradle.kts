@@ -21,8 +21,8 @@ android {
         applicationId = "kitchen.sidibou.connect"
         minSdk = 33
         targetSdk = 33
-        versionCode = 6
-        versionName = "0.6"
+        versionCode = 7
+        versionName = "0.7"
         buildConfigField("String", "PROJECT_URL", publicValue("SUPABASE_URL", "https://[a-z0-9-]+[.]supabase[.]co/?"))
         buildConfigField("String", "PUBLIC_KEY", publicValue("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_[a-zA-Z0-9_-]+"))
     }
