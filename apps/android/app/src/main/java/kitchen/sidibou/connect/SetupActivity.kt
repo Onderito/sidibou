@@ -34,6 +34,7 @@ class SetupActivity : Activity() {
     private var busy = false
     private var refused = false
     private lateinit var auto: Button
+    private lateinit var till: Button
     private lateinit var autoStatus: TextView
     private lateinit var advanced: Button
     private lateinit var update: Button
@@ -93,6 +94,13 @@ class SetupActivity : Activity() {
             setOnClickListener { start() }
             column.addView(this)
         }
+        till = Button(this).apply {
+            text = "Ouvrir la caisse"
+            textSize = 24f
+            minHeight = (80 * density).toInt()
+            setOnClickListener { till() }
+            column.addView(this, 3)
+        }
         autoStatus = text("", 20f).apply { setPadding(0, pad / 2, 0, pad / 2) }
         auto = Button(this).apply {
             textSize = 20f
@@ -115,7 +123,7 @@ class SetupActivity : Activity() {
         link("Voir le diagnostic (à photographier)") {
             startActivity(Intent(this, DiagnosticActivity::class.java).putExtra("journal", journal))
         }
-        link("Commandes, menu et recettes (Manager)") {
+        link("Espace du responsable (Manager)") {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sidibou-flame.vercel.app/manager"))) }
                 .onFailure { show("Navigateur introuvable", "Ouvre sidibou-flame.vercel.app/manager sur un autre appareil.", BAD) }
         }
@@ -128,7 +136,12 @@ class SetupActivity : Activity() {
         }
         registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
         look()
+        // The icon leads straight to the till once the terminal is connected.
+        if (savedInstanceState == null && intent.action == Intent.ACTION_MAIN && paired()) till()
     }
+
+    private fun till() = startActivity(Intent(this, TillActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
 
     override fun onStart() {
         super.onStart()
@@ -174,6 +187,7 @@ class SetupActivity : Activity() {
         val on = PrintService.enabled(this)
         val status = PrintService.status
         test.visibility = if (on) View.GONE else View.VISIBLE
+        till.visibility = if (paired()) View.VISIBLE else View.GONE
         advanced.isEnabled = !on
         auto.text = when {
             on && status.review > 0 -> "Répondre pour le ticket n° ${status.review}"
@@ -224,8 +238,10 @@ class SetupActivity : Activity() {
         if (!usb.hasPermission(printer.device)) return ask(printer)
         if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
-        if (!PrintService.enabled(this)) PrintService.set(this, true)
+        val first = !PrintService.enabled(this)
+        if (first) PrintService.set(this, true)
         display()
+        if (first) till()
     }
 
     private fun question(order: Long) {

@@ -106,10 +106,10 @@ export default function Pairing() {
           )
         : action === "print_on"
           ? t(
-              "Impression activée. Sur la caisse, touchez « Démarrer l’impression automatique ».",
+              "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».",
             )
           : action === "print_off"
-            ? t("Impression désactivée. Les commandes QR restent en attente.")
+            ? t("Caisse désactivée. Les commandes QR restent en attente.")
             : action === "revoke"
               ? t("Accès retiré.")
               : rows.length
@@ -142,7 +142,7 @@ export default function Pairing() {
       return;
     }
     setBusy(false);
-    if (confirm(t("Activer l’impression automatique en cuisine ?")))
+    if (confirm(t("Activer la caisse et l’impression en cuisine ?")))
       await run("print_on", value);
   }
   return (
@@ -152,7 +152,7 @@ export default function Pairing() {
       <h4>{t("Jumeler la caisse")}</h4>
       <p>
         {t(
-          "Autorisez uniquement le code affiché par Sidi Bou Connect sur votre caisse. L’impression s’active ensuite séparément.",
+          "Autorisez uniquement le code affiché par Sidi Bou sur votre caisse. L’activation donne ensuite accès à la caisse et imprime les tickets.",
         )}
       </p>
       <form
@@ -197,7 +197,7 @@ export default function Pairing() {
             {!d.connected
               ? t("En attente de connexion")
               : d.prints
-                ? t("Impression activée")
+                ? t("Caisse activée")
                 : t("Connectée")}
           </strong>
           {d.connected && (
@@ -206,14 +206,12 @@ export default function Pairing() {
               disabled={busy}
               onClick={() =>
                 d.prints
-                  ? confirm(t("Arrêter l’impression des commandes QR ?")) &&
+                  ? confirm(t("Bloquer la caisse et arrêter l’impression ?")) &&
                     void run("print_off", d.code)
                   : void startPrinting(d.code)
               }
             >
-              {d.prints
-                ? t("Désactiver l’impression")
-                : t("Activer l’impression")}
+              {d.prints ? t("Désactiver la caisse") : t("Activer la caisse")}
             </button>
           )}
           <button

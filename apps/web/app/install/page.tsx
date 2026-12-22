@@ -4,7 +4,7 @@ import release from "./release.json";
 import css from "./page.module.css";
 
 export const metadata = {
-  title: "Installer Sidi Bou Connect",
+  title: "Installer Sidi Bou",
   robots: { index: false, follow: false },
 };
 
@@ -53,7 +53,7 @@ export default function Install(props: PageProps<"/install">) {
           </Suspense>
           <button>
             <Download size={20} />
-            Télécharger Sidi Bou Connect
+            Télécharger Sidi Bou
           </button>
         </form>
         <h2>

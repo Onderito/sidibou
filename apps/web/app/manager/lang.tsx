@@ -33,12 +33,16 @@ export function useLang() {
 }
 
 // Drawn flags: some browsers show emoji flags as two letters.
-export function Flags() {
+export function Flags({ path = "/manager" }: { path?: string }) {
   const lang = useContext(Context);
   const router = useRouter();
   const choose = (value: Lang) => {
     document.cookie =
-      "sb_lang=" + value + "; path=/manager; max-age=34560000; samesite=lax";
+      "sb_lang=" +
+      value +
+      "; path=" +
+      path +
+      "; max-age=34560000; samesite=lax";
     router.refresh();
   };
   return (

@@ -5,6 +5,7 @@ import { sample } from "./model";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Flags, Language } from "./lang";
+import { BackToTill } from "../caisse/in-app";
 import { translate, type Lang } from "./translate";
 import "./manager.css";
 
@@ -35,6 +36,7 @@ async function Journal({ searchParams }: PageProps<"/manager">) {
   if (!data)
     return (
       <Language lang={lang}>
+        <BackToTill />
         <div className="sb-login">
           <div className="sb-cover" />
           <div className="sb-stack">
@@ -89,6 +91,7 @@ async function Journal({ searchParams }: PageProps<"/manager">) {
     );
   return (
     <Language lang={lang}>
+      <BackToTill />
       <Dashboard
         key={
           day +

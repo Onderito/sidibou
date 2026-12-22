@@ -58,6 +58,53 @@ class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, priv
             require(layout.height in 1..16000)
             val bitmap = Bitmap.createBitmap(width, layout.height, Bitmap.Config.ARGB_8888)
             Canvas(bitmap).apply { drawColor(Color.WHITE); translate(8f, 0f); layout.draw(this) }
+            return raster(bitmap)
+        }
+
+        /** Rows are {left, right?, style?}: amounts stay aligned on the right. */
+        fun receipt(rows: org.json.JSONArray, width: Int): ByteArray {
+            require(width in 256..640 && width % 8 == 0 && rows.length() in 1..600)
+            val room = width - 16
+            fun layout(text: String, size: Float, bold: Boolean, space: Int, align: Layout.Alignment) =
+                StaticLayout.Builder.obtain(text, 0, text.length, TextPaint().apply {
+                    color = Color.BLACK; textSize = size; isAntiAlias = true; isFakeBoldText = bold
+                }, space).setAlignment(align).build()
+            val lines = (0 until rows.length()).map { index ->
+                val row = rows.getJSONObject(index)
+                val style = row.optString("style")
+                if (style == "rule") return@map null
+                val title = style == "title"
+                val bold = title || style == "bold"
+                val size = if (title) 44f else if (bold) 30f else 24f
+                val amount = row.optString("right").takeIf { it.isNotEmpty() }?.let {
+                    val need = TextPaint().apply { textSize = size; isFakeBoldText = bold }.measureText(it).toInt() + 4
+                    layout(it, size, bold, minOf(need, room * 2 / 3), Layout.Alignment.ALIGN_NORMAL)
+                }
+                layout(row.getString("left"), size, bold, room - (amount?.let { it.width + 12 } ?: 0),
+                    if (title || style == "center") Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL) to amount
+            }
+            val heights = lines.map { if (it == null) 20 else maxOf(it.first.height, it.second?.height ?: 0) + 4 }
+            require(heights.sum() in 1..16000)
+            val bitmap = Bitmap.createBitmap(width, heights.sum(), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap).apply { drawColor(Color.WHITE); translate(8f, 0f) }
+            lines.forEachIndexed { index, line ->
+                if (line == null) canvas.drawRect(0f, 9f, room.toFloat(), 11f, android.graphics.Paint())
+                else {
+                    line.first.draw(canvas)
+                    line.second?.let {
+                        canvas.save()
+                        canvas.translate((room - it.width).toFloat(), 0f)
+                        it.draw(canvas)
+                        canvas.restore()
+                    }
+                }
+                canvas.translate(0f, heights[index].toFloat())
+            }
+            return raster(bitmap)
+        }
+
+        private fun raster(bitmap: Bitmap): ByteArray {
+            val width = bitmap.width
             val stride = width / 8
             val bytes = java.io.ByteArrayOutputStream()
             val pixels = IntArray(width)

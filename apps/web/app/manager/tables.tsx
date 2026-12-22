@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { QrCode, Download, Printer, RotateCw } from "lucide-react";
 import { tableAction } from "./actions";
 import { useLang } from "./lang";
+import { useInApp } from "../caisse/in-app";
 
 type Table = { label: string; token: string; active: boolean };
 function Code({ table, demo }: { table: Table; demo: boolean }) {
   const { t } = useLang();
+  const inApp = useInApp();
   const ref = useRef<HTMLCanvasElement>(null);
   const [url, setUrl] = useState("");
   const [failed, fail] = useState(false);
@@ -105,7 +107,14 @@ function Code({ table, demo }: { table: Table; demo: boolean }) {
               )}
             </p>
           )}
-          <div className="sb-row">
+          {inApp && (
+            <p>
+              {t(
+                "Pour enregistrer ou imprimer ce QR, ouvre Manager sur un téléphone ou un ordinateur.",
+              )}
+            </p>
+          )}
+          <div className="sb-row" hidden={inApp}>
             <button className="sb-outline" onClick={download}>
               <Download size={18} />
               PNG

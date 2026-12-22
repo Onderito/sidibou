@@ -10,6 +10,8 @@ object Api {
     val configured = project.isNotEmpty() && BuildConfig.PUBLIC_KEY.isNotEmpty()
     private val credential by lazy { Pairing.credential(project) }
 
+    /** Opens the till page. Never logged, never put in an address. */
+    fun token() = credential
     fun code() = Pairing.code(credential)
     fun paired() = rpc("pair_preview", JSONObject()).trim() == "true"
 
@@ -22,7 +24,7 @@ object Api {
 
     /** Empty answer: already up to date. */
     fun update(action: String): ByteArray {
-        val conn = URL("https://sidibou-flame.vercel.app/install/update").openConnection() as HttpsURLConnection
+        val conn = URL("${BuildConfig.SITE_URL}/install/update").openConnection() as HttpsURLConnection
         try {
             conn.requestMethod = "POST"
             conn.instanceFollowRedirects = false

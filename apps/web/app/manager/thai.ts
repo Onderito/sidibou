@@ -44,7 +44,6 @@ export const thai: Record<string, string> = {
   Clients: "ลูกค้า",
   "Objectif ·": "เป้าหมาย ·",
   "Objectif de recettes": "เป้าหมายรายรับ",
-  "Commandes QR ·": "ออเดอร์ QR ·",
   "Tout voir": "ดูทั้งหมด",
   Actualiser: "รีเฟรช",
   "Actualisation toutes les 30 secondes tant que cet écran est visible.":
@@ -113,16 +112,16 @@ export const thai: Record<string, string> = {
   "Nom affiché dans Manager": "ชื่อที่แสดงในระบบ",
   "Objectif de recettes par jour (฿)": "เป้าหมายรายรับต่อวัน (฿)",
   "Heure de Phuket · Baht thaïlandais": "เวลาภูเก็ต · เงินบาท",
-  "Les recettes sont saisies à la main. Les commandes QR ne sont jamais ajoutées au total.":
-    "รายรับต้องกรอกเอง ออเดอร์ QR จะไม่ถูกรวมในยอดโดยอัตโนมัติ",
+  "Les paiements pris dans la caisse Sidi Bou s’ajoutent tout seuls aux recettes. Une commande non payée n’est pas comptée.":
+    "เงินที่รับผ่านแคชเชียร์ Sidi Bou จะรวมในรายรับอัตโนมัติ ออเดอร์ที่ยังไม่จ่ายจะไม่ถูกนับ",
   // Saisie de la journée
   "Voir la photo ↗": "ดูรูป ↗",
   "Envoi de la photo impossible. La journée n’a pas été enregistrée. Vérifie ta connexion et réessaie.":
     "ส่งรูปไม่ได้ ข้อมูลของวันยังไม่ถูกบันทึก ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
   "Encaissements du jour": "ยอดรับเงินวันนี้",
-  "Saisis le total encaissé, commandes QR comprises.":
-    "กรอกยอดเงินที่ได้รับทั้งหมด รวมออเดอร์ QR",
-  "Recettes du jour (฿)": "รายรับวันนี้ (฿)",
+  "Les paiements pris dans Sidi Bou s’ajoutent tout seuls. Saisis ici seulement le reste, par exemple GPOS. Sinon, mets 0.":
+    "เงินที่รับใน Sidi Bou จะรวมให้อัตโนมัติ กรอกเฉพาะยอดอื่น เช่น GPOS ถ้าไม่มีให้ใส่ 0",
+  "Autres recettes, hors Sidi Bou (฿)": "รายรับอื่น นอก Sidi Bou (฿)",
   "Clients (facultatif)": "จำนวนลูกค้า (ไม่บังคับ)",
   "Ces montants s’ajoutent aux factures détaillées. Saisis chaque dépense une seule fois.":
     "ยอดเหล่านี้จะรวมกับใบเสร็จที่แยกรายการ กรอกแต่ละรายจ่ายเพียงครั้งเดียว",
@@ -163,13 +162,11 @@ export const thai: Record<string, string> = {
   "Enregistrement non confirmé. Vérifie ta connexion et recharge la journée.":
     "ยังไม่ยืนยันการบันทึก ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรช",
   "Session expirée. Reconnecte-toi.": "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
-  "Carte modifiée ailleurs. Recharge la page.":
-    "เมนูถูกแก้ไขจากที่อื่นแล้ว กรุณารีเฟรช",
+  "Carte modifiée ailleurs. Recharge la page.": "เมนูถูกแก้ไขจากที่อื่นแล้ว กรุณารีเฟรช",
   "Modification non confirmée.": "ยังไม่ยืนยันการแก้ไข",
   // Tables
   Table: "โต๊ะ",
-  "Impossible de générer le QR. Recharge la page.":
-    "สร้าง QR ไม่ได้ กรุณารีเฟรชหน้า",
+  "Impossible de générer le QR. Recharge la page.": "สร้าง QR ไม่ได้ กรุณารีเฟรชหน้า",
   "QR de la table": "QR ของโต๊ะ",
   "Sur ce Mac, le QR pointe vers le serveur local. Génère les exemplaires du restaurant depuis le site HTTPS après déploiement.":
     "QR นี้ใช้ทดสอบในเครื่องเท่านั้น ให้พิมพ์จากเว็บไซต์จริง",
@@ -216,10 +213,10 @@ export const thai: Record<string, string> = {
     "ยังไม่สำเร็จ รีเฟรชรายการหรือเข้าสู่ระบบใหม่",
   "Code accepté. La caisse se connecte toute seule en quelques secondes, puis touchez « Actualiser ».":
     "ยอมรับรหัสแล้ว เครื่องจะเชื่อมต่อเองในไม่กี่วินาที จากนั้นกด “รีเฟรช”",
-  "Impression activée. Sur la caisse, touchez « Démarrer l’impression automatique ».":
-    "เปิดการพิมพ์แล้ว บนเครื่องแคชเชียร์ กดปุ่ม « Démarrer l’impression automatique »",
-  "Impression désactivée. Les commandes QR restent en attente.":
-    "ปิดการพิมพ์แล้ว ออเดอร์ QR จะรออยู่ในคิว",
+  "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».":
+    "เปิดใช้งานแล้ว บนเครื่องแคชเชียร์ กดปุ่ม « Démarrer l’impression automatique »",
+  "Caisse désactivée. Les commandes QR restent en attente.":
+    "ปิดใช้งานแล้ว ออเดอร์ QR จะรออยู่ในคิว",
   "Accès retiré.": "ยกเลิกสิทธิ์แล้ว",
   "Liste actualisée.": "รีเฟรชรายการแล้ว",
   "Aucun jumelage actif.": "ยังไม่มีเครื่องที่เชื่อมต่อ",
@@ -228,22 +225,110 @@ export const thai: Record<string, string> = {
     "ออเดอร์เก่ารออยู่ ตกลง = ไม่พิมพ์ออเดอร์เหล่านี้ ยกเลิก = เก็บไว้และพิมพ์ในครัว",
   "Anciennes commandes non écartées. Réessayez.":
     "ยังลบออเดอร์เก่าออกจากคิวไม่ได้ ลองอีกครั้ง",
-  "Activer l’impression automatique en cuisine ?":
-    "เปิดการพิมพ์อัตโนมัติในครัวหรือไม่?",
+  "Activer la caisse et l’impression en cuisine ?":
+    "เปิดใช้แคชเชียร์และการพิมพ์ในครัวหรือไม่?",
   "Jumeler la caisse": "เชื่อมต่อเครื่องแคชเชียร์",
-  "Autorisez uniquement le code affiché par Sidi Bou Connect sur votre caisse. L’impression s’active ensuite séparément.":
-    "ยอมรับเฉพาะรหัสที่แสดงใน Sidi Bou Connect บนเครื่องของร้าน แล้วจึงเปิดการพิมพ์แยกต่างหาก",
+  "Autorisez uniquement le code affiché par Sidi Bou sur votre caisse. L’activation donne ensuite accès à la caisse et imprime les tickets.":
+    "ยอมรับเฉพาะรหัสที่แสดงใน Sidi Bou บนเครื่องของร้าน เมื่อเปิดใช้งาน เครื่องจะรับเงินและพิมพ์ใบออเดอร์ได้",
   "Code de jumelage": "รหัสเชื่อมต่อ",
   "Accepter la caisse": "ยอมรับเครื่องนี้",
   "Afficher ma caisse": "แสดงเครื่องของฉัน",
   "Vérification…": "กำลังตรวจสอบ…",
   "En attente de connexion": "รอการเชื่อมต่อ",
-  "Impression activée": "เปิดการพิมพ์แล้ว",
+  "Caisse activée": "เปิดใช้งานแล้ว",
   Connectée: "เชื่อมต่อแล้ว",
-  "Arrêter l’impression des commandes QR ?": "หยุดพิมพ์ออเดอร์ QR หรือไม่?",
-  "Désactiver l’impression": "ปิดการพิมพ์",
-  "Activer l’impression": "เปิดการพิมพ์",
-  "Retirer l’accès de cette caisse aux tickets ?":
-    "ยกเลิกสิทธิ์ของเครื่องนี้หรือไม่?",
+  "Bloquer la caisse et arrêter l’impression ?": "ปิดแคชเชียร์และหยุดพิมพ์หรือไม่?",
+  "Désactiver la caisse": "ปิดใช้แคชเชียร์",
+  "Activer la caisse": "เปิดใช้แคชเชียร์",
+  "Retirer l’accès de cette caisse aux tickets ?": "ยกเลิกสิทธิ์ของเครื่องนี้หรือไม่?",
   "Retirer l’accès": "ยกเลิกสิทธิ์",
+  // Caisse
+  "Déjà encaissé dans Sidi Bou :": "รับเงินใน Sidi Bou แล้ว:",
+  "Encaissé dans Sidi Bou": "รับเงินใน Sidi Bou",
+  "Annulations du jour": "รายการยกเลิกวันนี้",
+  Paiement: "การชำระเงิน",
+  Commande: "ออเดอร์",
+  Annulée: "ยกเลิกแล้ว",
+  Payée: "จ่ายแล้ว",
+  Espèces: "เงินสด",
+  Carte: "บัตร",
+  PromptPay: "พร้อมเพย์",
+  Fermer: "ปิด",
+  "Sauce (une seule)": "ซอส (เลือก 1 อย่าง)",
+  Suppléments: "เพิ่มเติม",
+  "Pour la cuisine": "คำขอถึงครัว",
+  Ajouter: "เพิ่ม",
+  Encaisser: "รับเงิน",
+  "Le client donne (฿)": "ลูกค้าให้เงิน (฿)",
+  "Compte juste": "พอดี",
+  "À rendre": "เงินทอน",
+  "Vérifie d’abord que le paiement est accepté sur le terminal ou le téléphone. Sidi Bou enregistre seulement le mode de paiement.":
+    "ตรวจสอบก่อนว่าเครื่องรูดบัตรหรือโทรศัพท์ได้รับเงินแล้ว Sidi Bou บันทึกเฉพาะวิธีชำระเงิน",
+  "Paiement reçu": "ได้รับเงินแล้ว",
+  "Caisse non activée": "ยังไม่เปิดใช้แคชเชียร์",
+  "Caisse non activée.": "ยังไม่เปิดใช้แคชเชียร์",
+  "Le responsable doit accepter cette caisse et activer l’impression dans Manager. Cette page s’ouvrira ensuite toute seule.":
+    "ผู้จัดการต้องยอมรับเครื่องนี้และเปิดใช้งานใน Manager จากนั้นหน้านี้จะเปิดเอง",
+  "Pas de connexion Internet. Nouvel essai automatique…":
+    "ไม่มีอินเทอร์เน็ต กำลังลองใหม่…",
+  "Imprimante et réglages": "เครื่องพิมพ์และตั้งค่า",
+  Tables: "โต๊ะ",
+  "Paiements du jour": "การชำระเงินวันนี้",
+  Caisse: "แคชเชียร์",
+  Paiements: "การชำระเงิน",
+  "Pas de connexion Internet. Les montants peuvent ne pas être à jour.":
+    "ไม่มีอินเทอร์เน็ต ยอดเงินอาจไม่เป็นปัจจุบัน",
+  "Aucun paiement aujourd’hui.": "วันนี้ยังไม่มีการชำระเงิน",
+  Reçu: "ใบเสร็จ",
+  Annulé: "ยกเลิกแล้ว",
+  "Annuler le paiement": "ยกเลิกการชำระเงิน",
+  "Aucune table. Le responsable les crée dans Manager.":
+    "ยังไม่มีโต๊ะ ผู้จัดการเพิ่มได้ใน Manager",
+  Libre: "ว่าง",
+  "Commande non envoyée": "ยังไม่ได้ส่งออเดอร์",
+  "À envoyer en cuisine": "รอส่งเข้าครัว",
+  "Note pour la cuisine": "หมายเหตุถึงครัว",
+  "Envoi…": "กำลังส่ง…",
+  "Envoyer en cuisine": "ส่งเข้าครัว",
+  "Ticket cuisine à vérifier": "ตรวจสอบใบออเดอร์ในครัว",
+  "Annuler la commande": "ยกเลิกออเดอร์",
+  "Touche un plat pour commencer la commande.": "แตะเมนูเพื่อเริ่มสั่ง",
+  Addition: "พิมพ์บิล",
+  "Paiement enregistré": "บันทึกการชำระเงินแล้ว",
+  "Imprimer le reçu": "พิมพ์ใบเสร็จ",
+  Terminé: "เสร็จสิ้น",
+  "Pas de réponse. Vérifie Internet puis touche « Réessayer ».":
+    "ไม่มีการตอบกลับ ตรวจสอบอินเทอร์เน็ตแล้วกด “ลองอีกครั้ง”",
+  "L’addition a changé. Vérifie-la puis recommence.":
+    "บิลมีการเปลี่ยนแปลง ตรวจสอบแล้วลองใหม่",
+  "Cette table est désactivée.": "โต๊ะนี้ปิดใช้งาน",
+  "Un prix ou un plat a changé. Vérifie la commande puis renvoie-la.":
+    "ราคาหรือเมนูเปลี่ยนแปลง ตรวจสอบออเดอร์แล้วส่งใหม่",
+  "Trop de commandes sur cette table. Attends une minute.":
+    "ออเดอร์ของโต๊ะนี้มากเกินไป รอหนึ่งนาที",
+  "Action refusée. Vérifie la saisie.": "ทำรายการไม่ได้ ตรวจสอบข้อมูล",
+  "Le reçu s’imprime seulement depuis l’application de la caisse.":
+    "พิมพ์ใบเสร็จได้จากแอปบนเครื่องแคชเชียร์เท่านั้น",
+  "Reçu envoyé à l’imprimante.": "ส่งใบเสร็จไปเครื่องพิมพ์แล้ว",
+  "Reçu non imprimé. Vérifie l’imprimante puis réessaie.":
+    "พิมพ์ใบเสร็จไม่ได้ ตรวจสอบเครื่องพิมพ์แล้วลองใหม่",
+  "Commande envoyée en cuisine.": "ส่งออเดอร์เข้าครัวแล้ว",
+  "Pourquoi annuler cette commande ? Préviens aussi la cuisine.":
+    "เหตุผลที่ยกเลิกออเดอร์? กรุณาแจ้งครัวด้วย",
+  "Pourquoi annuler ce paiement ? L’addition sera rouverte.":
+    "เหตุผลที่ยกเลิกการชำระเงิน? บิลจะเปิดอีกครั้ง",
+  "Annulation enregistrée.": "บันทึกการยกเลิกแล้ว",
+  "Erreur de saisie": "กรอกผิด",
+  "Client parti": "ลูกค้ากลับแล้ว",
+  "Plat indisponible": "อาหารหมด",
+  Test: "ทดสอบ",
+  "Mauvais mode de paiement": "เลือกวิธีชำระเงินผิด",
+  "Mauvaise table": "เลือกโต๊ะผิด",
+  "Client remboursé": "คืนเงินลูกค้าแล้ว",
+  "Caisse indisponible. Préviens le responsable.":
+    "ใช้งานแคชเชียร์ไม่ได้ กรุณาแจ้งผู้จัดการ",
+  "Retour à la caisse": "กลับไปแคชเชียร์",
+  Gestion: "จัดการร้าน",
+  "Pour enregistrer ou imprimer ce QR, ouvre Manager sur un téléphone ou un ordinateur.":
+    "หากต้องการบันทึกหรือพิมพ์ QR นี้ ให้เปิด Manager บนโทรศัพท์หรือคอมพิวเตอร์",
 };

@@ -6,8 +6,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
-    <application android:label="Sidi Bou Connect"
+    <application android:label="Sidi Bou" android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="${cleartext}"
         android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".TillActivity" android:exported="false" android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PreviewActivity" android:exported="false" />
         <activity android:name=".DiagnosticActivity" android:exported="false" />
         <activity android:name=".SetupActivity" android:exported="true" android:launchMode="singleTop">

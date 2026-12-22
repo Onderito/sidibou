@@ -15,7 +15,10 @@ export type Expense = {
 };
 export type Day = Record<Category, number> & {
   business_day: string;
+  /** Total: manual entry plus payments taken in Sidi Bou. */
   sales: number;
+  manual?: number;
+  paid?: number;
   balance: number;
   guests: number | null;
   revision: number;
@@ -27,6 +30,8 @@ export type Order = {
   time: string;
   state: string;
   total: number;
+  paid?: boolean;
+  voided?: boolean;
   note: string;
   lines: { name_th: string; name_ar: string; quantity: number }[];
 };
@@ -35,6 +40,14 @@ export type Snapshot = {
   orders: Order[];
   items: Record<string, { price: number; available: boolean }>;
   profile: { name: string; target: number };
+  payments?: { cash: number; card: number; promptpay: number; count: number };
+  corrections?: {
+    kind: "payment" | "order";
+    id: number;
+    total: number;
+    reason: string;
+    time: string;
+  }[];
   legacy?: boolean;
 };
 export const money = (v: number, lang = "fr") =>

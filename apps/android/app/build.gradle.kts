@@ -21,8 +21,12 @@ android {
         applicationId = "kitchen.sidibou.connect"
         minSdk = 33
         targetSdk = 33
-        versionCode = 7
-        versionName = "0.7"
+        versionCode = 8
+        versionName = "0.8"
+        // Local tests only: -Psite=http://10.0.2.2:3018
+        val site = (findProperty("site") as String?) ?: "https://sidibou-flame.vercel.app"
+        manifestPlaceholders["cleartext"] = (!site.startsWith("https://")).toString()
+        buildConfigField("String", "SITE_URL", "\"$site\"")
         buildConfigField("String", "PROJECT_URL", publicValue("SUPABASE_URL", "https://[a-z0-9-]+[.]supabase[.]co/?"))
         buildConfigField("String", "PUBLIC_KEY", publicValue("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_[a-zA-Z0-9_-]+"))
     }

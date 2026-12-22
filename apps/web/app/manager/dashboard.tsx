@@ -112,6 +112,9 @@ function Orders({ orders, demo }: { orders: Order[]; demo: boolean }) {
               </small>
             </span>
             <em className={o.state}>{t(statuses[o.state] || o.state)}</em>
+            {(o.paid || o.voided) && (
+              <small>{t(o.voided ? "Annulée" : "Payée")}</small>
+            )}
             <b>{money(o.total)}</b>
             <ChevronDown size={16} />
           </summary>
@@ -532,7 +535,9 @@ export default function Dashboard({
               </p>
               <button className="sb-primary" onClick={() => go(2)}>
                 <Plus size={18} />
-                {current ? t("Modifier la journée") : t("Saisir la journée")}
+                {current?.revision
+                  ? t("Modifier la journée")
+                  : t("Saisir la journée")}
               </button>
             </div>
             <div className="sb-metrics">
@@ -546,6 +551,37 @@ export default function Dashboard({
                 </div>
               ))}
             </div>
+            {!!data.payments?.count && (
+              <div className="sb-card sb-stack">
+                <h3>{t("Encaissé dans Sidi Bou")}</h3>
+                {(
+                  [
+                    ["cash", "Espèces"],
+                    ["card", "Carte"],
+                    ["promptpay", "PromptPay"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div className="sb-row" key={key}>
+                    <span>{t(label)}</span>
+                    <b>{money(data.payments![key])}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+            {!!data.corrections?.length && (
+              <div className="sb-card sb-stack">
+                <h3>{t("Annulations du jour")}</h3>
+                {data.corrections.map((c) => (
+                  <div className="sb-row" key={c.kind + c.id}>
+                    <span>
+                      {t(c.kind === "payment" ? "Paiement" : "Commande")} {c.id}{" "}
+                      · {t(c.reason)}
+                    </span>
+                    <b>{money(c.total)}</b>
+                  </div>
+                ))}
+              </div>
+            )}
             {!!profile.target && current && (
               <div className="sb-card sb-goal">
                 <div className="sb-row">
@@ -577,7 +613,7 @@ export default function Dashboard({
           <div className="sb-card sb-stack">
             <div className="sb-row">
               <h3>
-                {t("Commandes QR ·")} {orders.length}
+                {t("Commandes")} · {orders.length}
               </h3>
               {tab === 0 ? (
                 <button onClick={() => go(3)}>
@@ -735,7 +771,7 @@ export default function Dashboard({
             <p>{t("Heure de Phuket · Baht thaïlandais")}</p>
             <p>
               {t(
-                "Les recettes sont saisies à la main. Les commandes QR ne sont jamais ajoutées au total.",
+                "Les paiements pris dans la caisse Sidi Bou s’ajoutent tout seuls aux recettes. Une commande non payée n’est pas comptée.",
               )}
             </p>
             <a href="?demo=1">{t("Explorer la démo")}</a>

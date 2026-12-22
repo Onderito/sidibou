@@ -1,0 +1,290 @@
+.till {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.till-wait {
+  max-width: 460px;
+  margin: 12vh auto;
+  padding: 24px;
+}
+.till-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #102c61;
+  color: #fff;
+}
+.sb-manager .till-head h1 {
+  flex: 1;
+  font-size: 24px;
+}
+.till-brand {
+  font:
+    italic bold 24px Georgia,
+    serif;
+  color: #ffcb45;
+}
+.sb-manager .till-head > :is(button, a) {
+  padding: 0 14px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #ffffff1c;
+  font-size: 16px;
+}
+.sb-manager .till-head button:hover {
+  background: #ffffff30;
+}
+.sb-manager .till-notice {
+  padding: 10px 16px;
+  background: #e2f3ee;
+  color: #0a5547;
+  font-size: 16px;
+}
+.sb-manager .till-notice.bad {
+  background: #fbe3e7;
+  color: #a3223d;
+}
+.till-tables {
+  flex: 1;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-auto-rows: 130px;
+  gap: 14px;
+  padding: 16px;
+}
+.sb-manager .till-tables button {
+  flex-direction: column;
+  gap: 4px;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  font-size: 17px;
+}
+.sb-manager .till-tables strong {
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+.sb-manager .till-tables .busy {
+  background: #ffcb45;
+  border-color: #ffcb45;
+}
+.sb-manager .till-tables small {
+  color: #a3223d;
+}
+.till-table {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 38%);
+}
+.till-menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.till-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+}
+.sb-manager .till-tabs button {
+  padding: 0 16px;
+  min-height: 48px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+.sb-manager .till-tabs button[aria-pressed="true"] {
+  background: #102c61;
+  color: #fff;
+}
+.till-dishes {
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: minmax(96px, auto);
+  gap: 10px;
+  padding: 0 12px 16px;
+}
+.sb-manager .till-dishes button {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 16px;
+}
+.till-bill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+  border-left: 1px solid var(--line);
+}
+.till-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.till-new {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: #fff8e2;
+  border-radius: 14px;
+}
+.till-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.till-line > div {
+  flex: 1;
+  min-width: 0;
+}
+.till-line > span {
+  min-width: 62px;
+  text-align: right;
+}
+.sb-manager .till-line button {
+  width: 44px;
+  background: #fff;
+  border-radius: 10px;
+}
+.till-order {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.sb-manager .till-order label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.till-order label span {
+  margin-left: auto;
+}
+.sb-manager .till-order > button {
+  color: #a3223d;
+  font-size: 13px;
+}
+.till-foot {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.till-foot .till-big {
+  flex: 1;
+}
+.sb-manager .till-big {
+  min-height: 60px;
+  font-size: 18px;
+}
+.till-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: 14px;
+}
+.till-row > div {
+  flex: 1;
+  min-width: 170px;
+}
+.till-dialog {
+  margin: auto;
+  width: min(560px, 94vw);
+  max-height: 94dvh;
+  padding: 20px;
+  border-radius: 20px;
+  color: var(--ink);
+}
+.till-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.till-dialog::backdrop {
+  background: #0a1a3a99;
+}
+.till-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.till-bar button {
+  width: 48px;
+}
+.till-options,
+.till-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.till-options legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.sb-manager :is(.till-options, .till-methods) button {
+  flex: 1 1 auto;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 16px;
+}
+.sb-manager :is(.till-options, .till-methods) button[aria-pressed="true"] {
+  border-color: #102c61;
+  background: #e7eefb;
+}
+.sb-manager .till-total {
+  font-size: 40px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+}
+.sb-manager .till-change {
+  font-size: 20px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .till-table {
+    grid-template-columns: 1fr;
+    grid-template-rows: 46% 54%;
+  }
+  .till-bill {
+    border-left: 0;
+    border-top: 2px solid var(--line);
+  }
+  .till-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .sb-manager .till-tabs button {
+    flex: none;
+  }
+  .till-brand {
+    display: none;
+  }
+  .till-head {
+    flex-wrap: wrap;
+  }
+}

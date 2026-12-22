@@ -57,7 +57,7 @@ export default function Editor({
   const [problem, setProblem] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const sent = useRef(new WeakMap<File, string>());
-  const [sales, setSales] = useState(data?.sales ?? 0);
+  const [sales, setSales] = useState(data?.manual ?? data?.sales ?? 0);
   const [base, setBase] = useState(() =>
     Object.fromEntries(
       keys.map((k) => [
@@ -126,16 +126,25 @@ export default function Editor({
         <input type="hidden" name="legacy" value={legacy ? "yes" : "no"} />
         <div className="sb-card sb-stack">
           <h3>{t("Encaissements du jour")}</h3>
-          <p>{t("Saisis le total encaissé, commandes QR comprises.")}</p>
+          {!!data?.paid && (
+            <p>
+              {t("Déjà encaissé dans Sidi Bou :")} <b>{money(data.paid)}</b>
+            </p>
+          )}
+          <p>
+            {t(
+              "Les paiements pris dans Sidi Bou s’ajoutent tout seuls. Saisis ici seulement le reste, par exemple GPOS. Sinon, mets 0.",
+            )}
+          </p>
           <div className="sb-fields">
             <label>
-              {t("Recettes du jour (฿)")}
+              {t("Autres recettes, hors Sidi Bou (฿)")}
               <input
                 {...baht}
                 name="sales"
                 required
                 placeholder="0"
-                defaultValue={data ? data.sales / 100 : ""}
+                defaultValue={data ? (data.manual ?? data.sales) / 100 : ""}
                 onChange={(e) => setSales(satang(e.target.value))}
               />
             </label>
@@ -355,7 +364,7 @@ export default function Editor({
               {t("Dépenses ·")} {money(cost)}
             </span>
             <b>
-              {t("Solde ·")} {money(sales - cost)}
+              {t("Solde ·")} {money(sales + (data?.paid ?? 0) - cost)}
             </b>
           </div>
           {problem && <p role="alert">{problem}</p>}
@@ -367,7 +376,7 @@ export default function Editor({
                 ? t("Envoi des factures…")
                 : pending
                   ? t("Enregistrement…")
-                  : data
+                  : data?.revision
                     ? t("Corriger la journée")
                     : t("Enregistrer la journée")}
           </button>

@@ -171,3 +171,17 @@ Manager : choix français / thaï par drapeaux, mémorisé par appareil, noms de
 Connect 0.7 : bouton vers Manager, reprise de l’impression à l’ouverture si Android a arrêté le service, textes sans GPOS. Tests : renouvellement, panne, révocation et langue sur faux serveur local, six rubriques thaïes à 375 px sans débordement, reprise du service sur émulateur. Connexion réelle de plus d’une heure à vérifier en production.
 
 Mise en ligne du 22 décembre 2026, après accord du propriétaire : migration 20261222000100 exécutée par lui dans SQL Editor, présence de manager_queue et refus anonyme vérifiés en ligne. APK 0.7 déposé en privé, site publié par main. Aucune caisse autorisée à imprimer à ce stade. Essais sur la caisse prévus le lendemain hors service, GPOS conservé en secours. Encaissement et reçu client à construire ; TVA, moyens de paiement, prix du sandwich poulet (280 ฿ sur GPOS, 300 ฿ dans Sidi Bou) et Ice Tea à confirmer.
+
+## Caisse et encaissement (0.8, préparée le 22 décembre 2026, non publiée)
+
+Objectif : remplacer GPOS pour la commande au comptoir, l'addition, le paiement et le reçu. L'icône « Sidi Bou » ouvre directement la caisse, sans compte ni mot de passe : la clé de la caisse jumelée et activée dans Manager suffit. Migration 20261222000200 à exécuter dans SQL Editor avant la publication. Elle écarte les commandes d'essai existantes des additions, sans les supprimer.
+
+- Règles côté base : prix vérifiés, une seule addition payée par commande, répétition réseau sans doublon, annulation avec raison conservée, une seule caisse active. Les paiements s'ajoutent aux recettes du jour ; la saisie manuelle ne contient plus que le reste.
+- Vérifié en local : 6 fichiers de tests SQL, commande de 1 510 ฿ payée 2 000 ฿ avec deux réponses réseau perdues (une commande, un paiement, 490 ฿ rendus), annulations, recettes dans Manager, français et thaï. Sur émulateur : ouverture de la caisse, démarrage sans Internet puis reprise, image du reçu sur 384 points, message sans imprimante.
+- Non vérifié : reçu sur papier, essai sur le SUNMI, mise à jour intégrée, traductions thaïes par un locuteur.
+- Limites : Internet obligatoire, carte et PromptPay seulement notés, pas de remise, pas de partage d'une même commande, pas d'ouverture du tiroir-caisse, pas de TVA ni de facture fiscale. TVA à confirmer avec le comptable avant l'arrêt de GPOS.
+- Acceptation : hors service, installer la 0.8, refaire une commande réelle, comparer le total avec GPOS, imprimer addition et reçu, annuler un paiement, vérifier Manager, redémarrer la caisse.
+
+Ajout avant publication : bouton Gestion dans la caisse, qui ouvre Manager dans l'application avec son propre compte (connexion gardée), et bouton de retour. L'icône ouvre la caisse dès que le terminal est jumelé. Vérifié sur émulateur : aller-retour, touche Retour, session conservée après arrêt forcé. Non vérifié : ajout d'une photo de facture depuis l'application.
+
+Mise en ligne de la 0.8 le 22 décembre 2026, après accord du propriétaire : migration 20261222000200 exécutée par lui dans SQL Editor, présence de cashier et refus d'une caisse inconnue vérifiés en ligne. APK 0.8 déposé en privé, site publié par main. La 0.7 n'a pas été installée. Essais sur la caisse prévus le lendemain hors service, GPOS conservé en secours.

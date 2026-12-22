@@ -854,3 +854,18 @@ body:has(.sb-manager) {
     max-width: 78px;
   }
 }
+.sb-manager .till-back {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 0 20px;
+  background: #ffcb45;
+  color: #102c61;
+  font-size: 17px;
+}
+.sb-manager [hidden] {
+  display: none;
+}
