@@ -4,7 +4,8 @@
     <application android:label="Sidi Bou Connect"
         android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".PreviewActivity" android:exported="false" />
-        <activity android:name=".DiagnosticActivity" android:exported="true">
+        <activity android:name=".DiagnosticActivity" android:exported="false" />
+        <activity android:name=".SetupActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

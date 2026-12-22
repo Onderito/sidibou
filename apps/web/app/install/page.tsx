@@ -66,12 +66,13 @@ export default function Install(props: PageProps<"/install">) {
             touchez <strong>Installer</strong>.
           </li>
           <li>
-            Ouvrez l’application, puis <strong>Tests papier et jumelage</strong>
-            . Affichez le code de jumelage et communiquez-le au responsable.
+            Ouvrez l’application et touchez <strong>Imprimer un test</strong>.
+            Si Android demande l’accès à l’imprimante, touchez{" "}
+            <strong>OK</strong>.
           </li>
           <li>
-            Une fois le code autorisé, touchez{" "}
-            <strong>Vérifier la connexion</strong>.
+            Si rien ne sort, touchez <strong>Envoyer le diagnostic</strong> et
+            transmettez-le au responsable.
           </li>
         </ol>
         <aside>

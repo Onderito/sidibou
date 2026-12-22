@@ -13,6 +13,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, private val output: UsbEndpoint) {
+    enum class Stage { OPEN, CLAIM, TRANSFER }
+    class Failure(val stage: Stage, val sent: Int = 0) : Exception("$stage, $sent")
+
     override fun toString() = "%04X:%04X · USB %d".format(device.vendorId, device.productId, intf.id)
 
     companion object {
@@ -76,14 +79,14 @@ class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, priv
     }
 
     fun send(manager: UsbManager, data: ByteArray) {
-        val connection = checkNotNull(manager.openDevice(device))
+        val connection = manager.openDevice(device) ?: throw Failure(Stage.OPEN)
         try {
-            check(connection.claimInterface(intf, false))
+            if (!connection.claimInterface(intf, false)) throw Failure(Stage.CLAIM)
             try {
                 var offset = 0
                 while (offset < data.size) {
                     val sent = connection.bulkTransfer(output, data, offset, minOf(4096, data.size-offset), 4000)
-                    check(sent > 0)
+                    if (sent <= 0) throw Failure(Stage.TRANSFER, offset)
                     offset += sent
                 }
             } finally { connection.releaseInterface(intf) }

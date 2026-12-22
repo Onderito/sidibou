@@ -98,7 +98,8 @@ class PreviewActivity : Activity() {
             text = "Les essais papier fonctionnent hors ligne, sans code. Hors service, contrôlez GPOS avant et après chaque essai."
         })
         manager = getSystemService(UsbManager::class.java) ?: return
-        printerStatus = TextView(this)
+        printerStatus = TextView(this).apply { textSize = 18f }
+        column.addView(printerStatus)
         printerList = Spinner(this)
         widthList = Spinner(this).apply {
             adapter = ArrayAdapter(this@PreviewActivity, android.R.layout.simple_spinner_dropdown_item, listOf(384, 432, 512, 576))
@@ -137,7 +138,11 @@ class PreviewActivity : Activity() {
         column.addView(Button(this).apply {
             text = "Autoriser l’imprimante sélectionnée"
             setOnClickListener {
-                val printer = printerList.selectedItem as? KitchenPrinter ?: return@setOnClickListener
+                val printer = printerList.selectedItem as? KitchenPrinter
+                if (printer == null) {
+                    printerStatus.text = "Touchez d’abord « Rechercher les imprimantes USB »."
+                    return@setOnClickListener
+                }
                 val permission = PendingIntent.getBroadcast(this@PreviewActivity, 0,
                     Intent("kitchen.sidibou.USB").setPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
                 manager.requestPermission(printer.device, permission)
@@ -172,7 +177,6 @@ class PreviewActivity : Activity() {
         }
         automatic.visibility = if (pairing) View.GONE else View.VISIBLE
         column.addView(automatic)
-        column.addView(printerStatus)
         review = Button(this).apply {
             setOnClickListener {
                 val number = incidents.getLong("order", 0)
