@@ -34,7 +34,8 @@ export async function POST(request: Request) {
   if (paired === null) return empty(503);
   if (paired !== true) return empty(403);
   if (release.code <= body.code) return empty(204);
-  if (body.action === "check") return new Response(release.version, { headers });
+  if (body.action === "check")
+    return new Response(release.version, { headers });
   const data = await apk();
   return data ? new Response(data, { headers }) : empty(503);
 }

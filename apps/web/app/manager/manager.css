@@ -869,3 +869,23 @@ body:has(.sb-manager) {
 .sb-manager [hidden] {
   display: none;
 }
+
+.sb-sale {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 96px;
+  align-items: center;
+  gap: 12px;
+}
+.sb-sale i {
+  display: block;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: #efb630;
+}
+.sb-sale strong {
+  font-size: 20px;
+}
+.sb-sale small {
+  text-align: right;
+}

@@ -1,49 +1,22 @@
-import { NextRequest, NextResponse } from "next/server";
-import { authorized, permit } from "../access";
+import { connection } from "next/server";
 import { apk } from "../apk";
 import release from "../release.json";
-const headers = {
-  "Cache-Control": "private, no-store",
-  "X-Content-Type-Options": "nosniff",
-  "X-Robots-Tag": "noindex",
-};
-function redirect(location: string) {
-  return new NextResponse(null, {
-    status: 303,
-    headers: { ...headers, Location: location },
-  });
-}
 
-// Android download managers expect a GET. Keep both credentials out of URLs.
-export async function POST(request: NextRequest) {
-  if (
-    !request.headers
-      .get("content-type")
-      ?.startsWith("application/x-www-form-urlencoded") ||
-    Number(request.headers.get("content-length") || Infinity) > 256
-  )
-    return redirect("/install?error=code");
-  const code = new URLSearchParams(await request.text()).get("code") || "";
-  const ticket = permit(code);
-  if (!ticket) return redirect("/install?error=code");
-  const response = redirect("/install/download");
-  response.cookies.set("sb_apk", ticket, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/install/download",
-    maxAge: 120,
-  });
-  return response;
-}
-export async function GET(request: NextRequest) {
-  if (!authorized(request.cookies.get("sb_apk")?.value || ""))
-    return redirect("/install?error=code");
+// Open to anyone with the link: the app is useless until the manager accepts the till.
+export async function GET() {
+  await connection();
   const data = await apk();
-  if (!data) return redirect("/install?error=file");
+  if (!data)
+    return new Response(null, {
+      status: 303,
+      headers: { "Cache-Control": "no-store", Location: "/install?error=file" },
+    });
   return new Response(data, {
     headers: {
-      ...headers,
+      // Kept by the CDN until the next deployment, to spare the storage quota.
+      "Cache-Control": "public, max-age=0, s-maxage=604800",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex",
       "Content-Type": "application/vnd.android.package-archive",
       "Content-Disposition": 'attachment; filename="' + release.file + '"',
       "Content-Length": String(data.byteLength),

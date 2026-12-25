@@ -36,18 +36,21 @@ class KitchenPrinter(val device: UsbDevice, private val intf: UsbInterface, priv
         fun render(ticket: JSONObject): String = buildString {
             val date = OffsetDateTime.parse(ticket.getString("created_at")).atZoneSameInstant(ZoneId.of("Asia/Bangkok"))
             appendLine("SIDI BOU   #${ticket.getLong("order_number")}")
-            appendLine("โต๊ะ / الطاولة   ${ticket.getString("table")}")
+            // The mark keeps the number at the end, after the Arabic word.
+            appendLine("Table / โต๊ะ / الطاولة\u200E   ${ticket.getString("table")}")
             appendLine(date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + " Phuket")
             val lines = ticket.getJSONArray("lines")
             for (i in 0 until lines.length()) {
                 val line = lines.getJSONObject(i)
                 val qty = line.getInt("quantity")
                 appendLine("────────────")
+                // Tickets saved before the French names stay printable.
+                line.optString("name_fr").takeIf { it.isNotBlank() }?.let { appendLine("$qty × $it") }
                 appendLine("$qty × ${line.getString("name_th")}")
                 appendLine("\u200F$qty × ${line.getString("name_ar")}")
             }
             val note = ticket.optString("note")
-            if (note.isNotBlank()) appendLine("หมายเหตุ / ملاحظة\n$note")
+            if (note.isNotBlank()) appendLine("Note / หมายเหตุ / ملاحظة\n$note")
         }
 
         fun raster(text: String, width: Int): ByteArray {

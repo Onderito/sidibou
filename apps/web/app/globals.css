@@ -391,3 +391,25 @@ button:disabled {
 .row .quantity {
   flex-shrink: 0;
 }
+
+.languages {
+  width: min(92vw, 380px);
+  padding: 28px 24px;
+  text-align: center;
+}
+.languages[open] {
+  display: grid;
+  gap: 12px;
+}
+.languages strong {
+  font: italic bold 38px Georgia, serif;
+  margin-bottom: 8px;
+}
+.languages button {
+  min-height: 60px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: white;
+  font-size: 21px;
+  font-weight: bold;
+}

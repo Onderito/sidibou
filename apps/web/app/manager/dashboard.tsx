@@ -28,6 +28,7 @@ import menuThai from "./menu-th.json";
 import { Flags, useLang } from "./lang";
 import Pairing from "./pairing";
 import Tables from "./tables";
+import TopDishes from "./top-dishes";
 import Editor from "./editor";
 
 const tabs = [
@@ -609,6 +610,7 @@ export default function Dashboard({
             link={link}
           />
         )}
+        {tab === 1 && !legacy && <TopDishes key={day} day={day} demo={demo} />}
         {(tab === 0 || tab === 3) && !legacy && (
           <div className="sb-card sb-stack">
             <div className="sb-row">

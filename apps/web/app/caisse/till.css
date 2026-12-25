@@ -288,3 +288,21 @@
     flex-wrap: wrap;
   }
 }
+
+.sb-manager .till-tables .till-day {
+  flex-direction: row;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  font-weight: 700;
+}
+.till-sums p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e9e4d6;
+}

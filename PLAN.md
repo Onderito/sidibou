@@ -195,3 +195,26 @@ Changements : cible Android 16 (API 36), service d’impression déclaré « con
 Vérifié sur émulateur Android 17 sans USB : ouverture, réglages et retour (10 essais sur 10 une fois l’application ouverte ; 2 touchers perdus sur 10 pendant le démarrage sur un émulateur surchargé, cause non confirmée), service au premier plan, lint sans erreur, fichier signé. Après redémarrage, le service d’impression repart sans ouvrir l’application. Non testés : caisse réelle, imprimante, installation depuis Google Play.
 
 Google signe l’application avec une autre clé que la 0.8 : désinstaller toute ancienne version avant l’installation, puis jumeler à nouveau. Test d’acceptation hors service : ticket test, jumelage, trois commandes fictives sans doublon, reçu, redémarrage et quatrième commande, puis ticket GPOS.
+
+### Demandes notées le 25 décembre 2026, à faire après la mise en place de Google Play
+
+Développées le même jour, voir la version 0.10 ci-dessous.
+
+1. Ticket cuisine en français, thaï et arabe (aujourd’hui : thaï et arabe).
+2. Après chaque scan de QR code, proposer d’abord la langue : français, arabe, thaï. À confirmer : garder aussi l’anglais, déjà présent dans le menu.
+3. Bouton de fin de journée qui donne le total du jour. À confirmer : affichage seul ou ticket imprimé.
+4. Ventes par plat sur le mois, du plus vendu au moins vendu (exemple : 50 couscous).
+
+### Version 0.10 et installation simplifiée (25 décembre 2026)
+
+- /install : téléchargement sans code, à la demande du propriétaire. L’application ne donne accès à rien tant que le code de la caisse n’est pas accepté dans Manager. Contrôle SHA-256 conservé.
+- Manager : un seul bouton accepte le code, attend la caisse, remplace l’ancienne après confirmation et active la nouvelle.
+- Ticket cuisine en français, thaï et arabe. Un nom français absent n’empêche pas la commande.
+- Menu client : choix de la langue à chaque scan (français, arabe, thaï, anglais conservé). Textes thaïs à faire relire.
+- Caisse : « Total de la journée » par mode de paiement, additions non payées, plats vendus, impression. Le jour change à minuit, heure de Phuket.
+- Manager → Statistiques : plats les plus vendus du mois, commandes payées dans Sidi Bou uniquement.
+- Deux variantes Android : « direct » (site du restaurant, clé des versions déjà installées, mise à jour intégrée) et « release » (Google Play, sans mise à jour intégrée). Passer de l’une à l’autre demande une désinstallation et un nouveau jumelage.
+
+À appliquer dans SQL Editor : supabase/migrations/20261225000100_french_ticket_sales.sql. Avant cela, les commandes fonctionnent, le ticket reste en thaï et arabe et les ventes par plat affichent « indisponibles ».
+
+Vérifié : sept fichiers de tests SQL sur base locale, TypeScript, ESLint, build Next.js, lint Android sans erreur. Base locale : ticket et total du jour rendus en image à 384 points, choix de langue, ventes du mois, activation en un bouton avec remplacement d’une caisse active. Émulateur : installation de la 0.10 par-dessus la 0.8. Non testés : caisse réelle, papier, installation par le lien sur la SUNMI, mise à jour intégrée.

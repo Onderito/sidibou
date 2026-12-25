@@ -25,8 +25,8 @@ android {
         applicationId = "kitchen.sidibou.connect"
         minSdk = 33
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9"
+        versionCode = 10
+        versionName = "0.10"
         // Local tests only: -Psite=http://10.0.2.2:3018
         val site = (findProperty("site") as String?) ?: "https://sidibou-flame.vercel.app"
         manifestPlaceholders["cleartext"] = (!site.startsWith("https://")).toString()
@@ -43,4 +43,10 @@ android {
         }
         buildTypes.getByName("release") { signingConfig = signingConfigs.getByName("upload") }
     }
+    // "direct": same code, installed from the restaurant site. Keeps the key of the versions already installed.
+    buildTypes.create("direct") {
+        initWith(buildTypes.getByName("release"))
+        signingConfig = signingConfigs.getByName("debug")
+    }
+    listOf("debug", "release").forEach { sourceSets.getByName(it).kotlin.directories.add("src/play/java") }
 }

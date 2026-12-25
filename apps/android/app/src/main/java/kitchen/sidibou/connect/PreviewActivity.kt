@@ -45,7 +45,7 @@ class PreviewActivity : Activity() {
             }
         })
         column.addView(Button(this).apply {
-            text = "Test papier thaï / arabe"
+            text = "Test papier français / thaï / arabe"
             setOnClickListener {
                 val usb = getSystemService(UsbManager::class.java)
                 val printer = PrintService.printer(this@PreviewActivity)
@@ -73,7 +73,7 @@ class PreviewActivity : Activity() {
     }
 
     private companion object {
-        const val SAMPLE = "SIDI BOU TEST · TABLE 2\n1 × แซนด์วิชไส้กรอกเมอร์เกซ\n  + มายองเนส\n  + ไม่ใส่หัวหอม\n" +
-            "\u200F1 × شطيرة مرقاز\n  + مايونيز\n  + بدون بصل\n2 × บริกตูนิเซีย\n\u200F2 × بريك تونسي"
+        const val SAMPLE = "SIDI BOU TEST · TABLE 2\n1 × Sandwich merguez\n  + Mayonnaise\n  + Sans oignon\n1 × แซนด์วิชไส้กรอกเมอร์เกซ\n  + มายองเนส\n  + ไม่ใส่หัวหอม\n" +
+            "\u200F1 × شطيرة مرقاز\n  + مايونيز\n  + بدون بصل\n2 × Brik tunisien\n2 × บริกตูนิเซีย\n\u200F2 × بريك تونسي"
     }
 }

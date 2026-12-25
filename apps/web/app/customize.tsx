@@ -80,7 +80,7 @@ export default function Customize({
       <div className="dish-head">
         <h3 id="dish-name">{item.name[lang]}</h3>
         <button
-          aria-label={["Fermer", "Close", "إغلاق"][lang]}
+          aria-label={["Fermer", "Close", "إغلاق", "ปิด"][lang]}
           onClick={() => ref.current?.close()}
         >
           ×
@@ -92,12 +92,13 @@ export default function Customize({
             "Sauce · 1 au choix, offerte",
             "Sauce · 1 optional, free",
             "صلصة واحدة مجانًا (اختياري)",
+            "ซอส · เลือกได้ 1 อย่าง ฟรี",
           ],
           sauces,
         )}
-      {full && group(["Suppléments", "Extras", "إضافات"], extras)}
+      {full && group(["Suppléments", "Extras", "إضافات", "เพิ่มเติม"], extras)}
       {group(
-        ["Pour la cuisine", "Kitchen requests", "طلبات للمطبخ"],
+        ["Pour la cuisine", "Kitchen requests", "طلبات للمطبخ", "คำขอถึงครัว"],
         sauce ? ["mild", "onion", "apart"] : ["mild", "onion"],
       )}
       {limit && (
@@ -107,6 +108,7 @@ export default function Customize({
               "Maximum 20 par variante et 31 lignes.",
               "Limit of 20 per variant and 31 lines.",
               "الحد الأقصى ٢٠ لكل نوع و٣١ سطرًا.",
+              "สูงสุด 20 ต่อแบบ และ 31 รายการ",
             ][lang]
           }
         </p>
@@ -120,8 +122,13 @@ export default function Customize({
       >
         {
           (editing
-            ? ["Mettre à jour", "Update", "تحديث"]
-            : ["Ajouter au panier", "Add to basket", "أضف إلى السلة"])[lang]
+            ? ["Mettre à jour", "Update", "تحديث", "อัปเดต"]
+            : [
+                "Ajouter au panier",
+                "Add to basket",
+                "أضف إلى السلة",
+                "เพิ่มลงตะกร้า",
+              ])[lang]
         }{" "}
         · {quantity > 1 ? quantity + " × " : ""}
         {item.price + extraPrice(codes)} ฿

@@ -12,6 +12,8 @@ import {
   type Choice,
 } from "./options";
 import baseMenu from "./menu.json";
+import menuThai from "./manager/menu-th.json";
+import { Languages, languages } from "./languages";
 
 type Cart = Record<string, number>;
 type Draft = {
@@ -23,66 +25,98 @@ type Draft = {
 };
 const empty: Draft = { cart: {}, note: "" };
 const copy = {
-  customize: ["Personnaliser", "Customize", "تخصيص"],
-  edit: ["Modifier", "Edit", "تعديل"],
-  categories: ["Catégories", "Categories", "الأقسام"],
-  all: ["Toute la carte", "Full menu", "القائمة الكاملة"],
+  customize: ["Personnaliser", "Customize", "تخصيص", "ปรับแต่ง"],
+  edit: ["Modifier", "Edit", "تعديل", "แก้ไข"],
+  categories: ["Catégories", "Categories", "الأقسام", "หมวดหมู่"],
+  all: ["Toute la carte", "Full menu", "القائمة الكاملة", "เมนูทั้งหมด"],
   scan: [
     "Scannez le QR de votre table pour commander.",
     "Scan the QR code at your table to order.",
     "امسح رمز الطاولة للطلب.",
+    "สแกน QR ที่โต๊ะเพื่อสั่งอาหาร",
   ],
   invalid: [
     "Table non reconnue. Demandez le QR au personnel.",
     "Table not found. Ask staff for the QR code.",
     "الطاولة غير معروفة. اطلب الرمز من الموظفين.",
+    "ไม่พบโต๊ะนี้ กรุณาขอ QR จากพนักงาน",
   ],
   error: [
     "Connexion impossible. Réessayez.",
     "Connection failed. Try again.",
     "تعذر الاتصال. حاول مرة أخرى.",
+    "เชื่อมต่อไม่ได้ กรุณาลองใหม่",
   ],
   sides: [
     "Salade mixte · Slata méchouia · Frites maison",
     "Mixed salad · Grilled salad · Homemade fries",
     "سلطة مشكلة · سلطة مشوية · بطاطس مقلية",
+    "สลัดรวม · สลัดผักย่าง · เฟรนช์ฟรายส์โฮมเมด",
   ],
   fries: [
     "Frites maison incluses",
     "Homemade fries included",
     "مع بطاطس مقلية",
+    "เสิร์ฟพร้อมเฟรนช์ฟรายส์โฮมเมด",
   ],
-  cart: ["Panier", "Basket", "السلة"],
-  table: ["Table", "Table", "الطاولة"],
-  continue: ["Retour à la carte", "Back to menu", "العودة إلى القائمة"],
+  cart: ["Panier", "Basket", "السلة", "ตะกร้า"],
+  table: ["Table", "Table", "الطاولة", "โต๊ะ"],
+  continue: [
+    "Retour à la carte",
+    "Back to menu",
+    "العودة إلى القائمة",
+    "กลับไปที่เมนู",
+  ],
   note: [
     "Demande pour la cuisine (transmise telle quelle)",
     "Kitchen note (sent as written)",
     "ملاحظة للمطبخ (ترسل كما هي)",
+    "หมายเหตุถึงครัว (ส่งตามที่เขียน)",
   ],
-  send: ["Envoyer la commande", "Place order", "إرسال الطلب"],
-  sending: ["Envoi en cours…", "Sending…", "جارٍ الإرسال…"],
-  retry: ["Réessayer", "Retry", "إعادة المحاولة"],
+  send: ["Envoyer la commande", "Place order", "إرسال الطلب", "สั่งอาหาร"],
+  sending: ["Envoi en cours…", "Sending…", "جارٍ الإرسال…", "กำลังส่ง…"],
+  retry: ["Réessayer", "Retry", "إعادة المحاولة", "ลองใหม่"],
   unknown: [
     "Réception à vérifier. Réessayez ici avec le même panier.",
     "Receipt unconfirmed. Retry here with this basket.",
     "لم يتأكد الاستلام. أعد المحاولة بنفس السلة.",
+    "ยังไม่ยืนยันการรับออร์เดอร์ กรุณาลองใหม่ด้วยตะกร้าเดิม",
   ],
   changed: [
     "Carte modifiée. Vérifiez avec le personnel.",
     "Menu changed. Please ask staff.",
     "تغيرت القائمة. يرجى سؤال الموظفين.",
+    "เมนูมีการเปลี่ยนแปลง กรุณาสอบถามพนักงาน",
   ],
   limit: [
     "Trop de commandes. Patientez une minute.",
     "Too many orders. Wait one minute.",
     "طلبات كثيرة. انتظر دقيقة.",
+    "สั่งหลายครั้งเกินไป กรุณารอหนึ่งนาที",
   ],
-  success: ["Commande enregistrée", "Order received", "تم تسجيل الطلب"],
-  total: ["Total", "Total", "المجموع"],
-  add: ["Ajouter", "Add", "إضافة"],
-  remove: ["Retirer", "Remove", "إزالة"],
+  success: [
+    "Commande enregistrée",
+    "Order received",
+    "تم تسجيل الطلب",
+    "รับออร์เดอร์แล้ว",
+  ],
+  total: ["Total", "Total", "المجموع", "รวม"],
+  add: ["Ajouter", "Add", "إضافة", "เพิ่ม"],
+  remove: ["Retirer", "Remove", "إزالة", "ลบ"],
 };
+const languageKey = "sidibou.language";
+function remembered(qr: string) {
+  try {
+    const [table, value] = (sessionStorage.getItem(languageKey) ?? "").split(
+      ":",
+    );
+    return table === qr && value && languages[Number(value)]
+      ? Number(value)
+      : null;
+  } catch {
+    return null;
+  }
+}
 async function call(data: object) {
   const result = await fetch("/api/order", {
     method: "POST",
@@ -120,6 +154,7 @@ export default function Home() {
     ...s,
     items: s.items.map((i) => ({
       ...i,
+      name: [...i.name, menuThai[i.id as keyof typeof menuThai] ?? i.name[1]],
       price: catalog[i.id]?.price ?? i.price,
     })),
   }));
@@ -127,6 +162,7 @@ export default function Home() {
     s.items.map((item) => ({ ...item, title: s.title })),
   );
   const [lang, setLang] = useState(0);
+  const [asking, ask] = useState(false);
   const t = (key: keyof typeof copy) => copy[key][lang];
   const [draft, setDraft] = useState<Draft>(empty);
   const [token, setToken] = useState("");
@@ -190,6 +226,10 @@ export default function Home() {
       await Promise.resolve();
       if (!active) return;
       setToken(qr);
+      // Asked once per scan: a reload of the same page keeps the choice.
+      const chosen = remembered(qr);
+      if (chosen !== null) setLang(chosen);
+      else if (qr) ask(true);
       try {
         const saved = sessionStorage.getItem("basket:" + qr);
         if (saved) setDraft(JSON.parse(saved));
@@ -208,13 +248,25 @@ export default function Home() {
       }
     }
     load();
-    const rescan = () => location.reload();
+    const rescan = () => {
+      try {
+        sessionStorage.removeItem(languageKey);
+      } catch {}
+      location.reload();
+    };
     window.addEventListener("hashchange", rescan);
     return () => {
       window.removeEventListener("hashchange", rescan);
       active = false;
     };
   }, []);
+  function speak(value: number) {
+    setLang(value);
+    ask(false);
+    try {
+      sessionStorage.setItem(languageKey, token + ":" + value);
+    } catch {}
+  }
   function save(next: Draft) {
     setDraft(next);
     try {
@@ -305,7 +357,8 @@ export default function Home() {
     }
   }
   return (
-    <main lang={["fr", "en", "ar"][lang]} dir={lang === 2 ? "rtl" : "ltr"}>
+    <main lang={languages[lang].code} dir={lang === 2 ? "rtl" : "ltr"}>
+      {asking && <Languages choose={speak} />}
       <header>
         <h1>
           <Image
@@ -339,13 +392,15 @@ export default function Home() {
           </strong>
         )}
         <select
-          aria-label="Langue / Language / اللغة"
+          aria-label="Langue / Language / اللغة / ภาษา"
           value={lang}
-          onChange={(event) => setLang(Number(event.target.value))}
+          onChange={(event) => speak(Number(event.target.value))}
         >
-          <option value={0}>Français</option>
-          <option value={1}>English</option>
-          <option value={2}>العربية</option>
+          {languages.map((l, i) => (
+            <option key={l.code} value={i}>
+              {l.name}
+            </option>
+          ))}
         </select>
       </nav>
       {problem && (
@@ -387,7 +442,7 @@ export default function Home() {
                 </strong>
                 <span className="price" dir="ltr">
                   {catalog[item.id]?.available === false
-                    ? ["Épuisé", "Sold out", "نفد"][lang]
+                    ? ["Épuisé", "Sold out", "نفد", "หมด"][lang]
                     : item.price + " ฿"}
                 </span>
                 {controls(item.id, item.name[lang], true)}

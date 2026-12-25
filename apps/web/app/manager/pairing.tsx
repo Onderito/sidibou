@@ -1,75 +1,28 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
-import { installationCode, pairingAction, queueAction } from "./actions";
+import { pairingAction, queueAction } from "./actions";
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 function Installer() {
   const { t } = useLang();
-  const [invite, setInvite] = useState<{
-    code: string;
-    expires: number;
-  } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!invite) return;
-    const timer = setTimeout(
-      () => {
-        setInvite(null);
-        setError(t("Code expiré. Vous pouvez en générer un nouveau."));
-      },
-      Math.max(0, invite.expires - Date.now()),
-    );
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a language change must not restart the timer
-  }, [invite]);
+  const [copied, setCopied] = useState(false);
   return (
     <div className="sb-stack">
-      <p>
-        {t("Sur la caisse, ouvrez")}{" "}
-        <a href="/install" target="_blank" rel="noopener noreferrer">
-          <strong>/install</strong>
-        </a>{" "}
-        {t("et saisissez le code de téléchargement.")}
-      </p>
+      <p>{t("Ouvrez ce lien sur la caisse pour installer l’application :")}</p>
       <button
         type="button"
         className="sb-outline"
-        disabled={busy}
         onClick={async () => {
-          setBusy(true);
-          const value = await installationCode().catch(() => null);
-          setBusy(false);
-          setInvite(value);
-          setError(
-            value
-              ? ""
-              : t("Code indisponible. Vérifiez votre connexion à Manager."),
-          );
+          await navigator.clipboard
+            .writeText(location.origin + "/install")
+            .then(() => setCopied(true))
+            .catch(() => window.open("/install"));
         }}
       >
-        {busy ? t("Création…") : t("Obtenir un code de téléchargement")}
+        {copied ? t("Lien copié") : t("Copier le lien d’installation")}
       </button>
-      <div role="status">
-        {invite ? (
-          <>
-            <strong style={{ fontSize: 24, letterSpacing: 2 }}>
-              {invite.code.match(/.{4}/g)?.join(" ")}
-            </strong>
-            <p>
-              {t("Valable jusqu’à")}{" "}
-              {new Date(invite.expires).toLocaleTimeString("fr-FR", {
-                timeZone: "Asia/Bangkok",
-              })}{" "}
-              {t(
-                "à Phuket. À partager uniquement avec la personne qui installe la caisse.",
-              )}
-            </p>
-          </>
-        ) : (
-          error
-        )}
-      </div>
     </div>
   );
 }
@@ -84,7 +37,7 @@ export default function Pairing() {
   const [message, setMessage] = useState("");
   const normalized = code.replace(/[ -]/g, "").toUpperCase();
   async function run(
-    action: "approve" | "revoke" | "list" | "print_on" | "print_off",
+    action: "revoke" | "list" | "print_on" | "print_off",
     value = "",
   ) {
     if (busy) return;
@@ -98,33 +51,84 @@ export default function Pairing() {
       return;
     }
     setDevices(rows);
-    if (action === "approve") setCode("");
     setMessage(
-      action === "approve"
+      action === "print_on"
         ? t(
-            "Code accepté. La caisse se connecte toute seule en quelques secondes, puis touchez « Actualiser ».",
+            "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».",
           )
-        : action === "print_on"
-          ? t(
-              "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».",
-            )
-          : action === "print_off"
-            ? t("Caisse désactivée. Les commandes QR restent en attente.")
-            : action === "revoke"
-              ? t("Accès retiré.")
-              : rows.length
-                ? t("Liste actualisée.")
-                : t("Aucun jumelage actif."),
+        : action === "print_off"
+          ? t("Caisse désactivée. Les commandes QR restent en attente.")
+          : action === "revoke"
+            ? t("Accès retiré.")
+            : rows.length
+              ? t("Liste actualisée.")
+              : t("Aucun jumelage actif."),
     );
   }
-  async function startPrinting(value: string) {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  /** One press: accept the code, wait for the till, then activate it. */
+  async function activate(value: string) {
     if (busy) return;
     setBusy(true);
+    const stop = (text: string) => {
+      setBusy(false);
+      setMessage(t(text));
+    };
+    const failed =
+      "Opération non confirmée. Actualisez la liste ou reconnectez-vous.";
+    if (!(await settleQueue())) return setBusy(false);
+    let rows = await pairingAction("approve", value).catch(() => null);
+    if (!rows) return stop(failed);
+    setMessage(t("Code accepté. Connexion de la caisse…"));
+    let tries = 60;
+    while (!rows?.some((d) => d.code === value && d.connected)) {
+      if (!alive.current) return;
+      if (!tries--) {
+        if (rows) setDevices(rows);
+        return stop(
+          "La caisse ne répond pas. Vérifiez le code et qu’il est toujours affiché sur la caisse, puis recommencez.",
+        );
+      }
+      await wait(3000);
+      rows = await pairingAction("list", "").catch(() => null);
+    }
+    for (const old of rows.filter((d) => d.prints && d.code !== value)) {
+      if (
+        !confirm(
+          t(
+            "Une autre caisse est déjà active. La remplacer par celle-ci ? L’ancienne n’imprimera plus.",
+          ),
+        )
+      ) {
+        setDevices(rows);
+        return stop("Caisse connectée, mais pas activée.");
+      }
+      if (!(await pairingAction("print_off", old.code).catch(() => null)))
+        return stop(failed);
+    }
+    const done = await pairingAction("print_on", value).catch(() => null);
+    if (!done) {
+      setDevices(rows);
+      return stop(failed);
+    }
+    setDevices(done);
+    setCode("");
+    stop(
+      "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».",
+    );
+  }
+  /** Old orders must not all come out in the kitchen at once. */
+  async function settleQueue() {
     const queue = await queueAction("waiting", null).catch(() => null);
     if (!queue) {
-      setBusy(false);
       setMessage(t("File d’attente illisible. Réessayez."));
-      return;
+      return false;
     }
     if (
       queue.count &&
@@ -137,12 +141,17 @@ export default function Pairing() {
       ) &&
       !(await queueAction("dismiss", queue.last).catch(() => null))
     ) {
-      setBusy(false);
       setMessage(t("Anciennes commandes non écartées. Réessayez."));
-      return;
+      return false;
     }
+    return true;
+  }
+  async function startPrinting(value: string) {
+    if (busy) return;
+    setBusy(true);
+    const ready = await settleQueue();
     setBusy(false);
-    if (confirm(t("Activer la caisse et l’impression en cuisine ?")))
+    if (ready && confirm(t("Activer la caisse et l’impression en cuisine ?")))
       await run("print_on", value);
   }
   return (
@@ -152,15 +161,14 @@ export default function Pairing() {
       <h4>{t("Jumeler la caisse")}</h4>
       <p>
         {t(
-          "Autorisez uniquement le code affiché par Sidi Bou sur votre caisse. L’activation donne ensuite accès à la caisse et imprime les tickets.",
+          "Saisissez le code affiché sur votre caisse, et aucun autre. Gardez les deux écrans ouverts quelques secondes.",
         )}
       </p>
       <form
         className="sb-stack"
         onSubmit={(e) => {
           e.preventDefault();
-          if (/^[0-9A-F]{16}$/.test(normalized))
-            void run("approve", normalized);
+          if (/^[0-9A-F]{16}$/.test(normalized)) void activate(normalized);
         }}
       >
         <label>
@@ -179,7 +187,7 @@ export default function Pairing() {
           className="sb-primary"
           disabled={busy || !/^[0-9A-F]{16}$/.test(normalized)}
         >
-          {t("Accepter la caisse")}
+          {t("Accepter et activer la caisse")}
         </button>
       </form>
       <button
@@ -189,7 +197,7 @@ export default function Pairing() {
       >
         {devices.length ? t("Actualiser") : t("Afficher ma caisse")}
       </button>
-      <div role="status">{busy ? t("Vérification…") : message}</div>
+      <div role="status">{message || (busy && t("Vérification…"))}</div>
       {devices.map((d) => (
         <div className="sb-stack" key={d.code}>
           <strong>

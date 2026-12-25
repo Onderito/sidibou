@@ -1,14 +1,14 @@
 export const choices = {
-  mechouia: ["Slata méchouia", "Grilled salad", "سلطة مشوية"],
-  harissa: ["Harissa", "Harissa", "هريسة"],
-  mayo: ["Mayonnaise", "Mayonnaise", "مايونيز"],
-  ketchup: ["Ketchup", "Ketchup", "كاتشب"],
-  bbq: ["Barbecue", "BBQ", "صلصة الشواء"],
-  kiri: ["Kiri", "Kiri cheese", "جبنة كيري"],
-  meat: ["Viande supplémentaire", "Extra meat", "لحم إضافي"],
-  mild: ["Sans piment", "No chili", "بدون فلفل حار"],
-  onion: ["Sans oignon", "No onion", "بدون بصل"],
-  apart: ["Sauce à part", "Sauce on the side", "الصلصة على الجانب"],
+  mechouia: ["Slata méchouia", "Grilled salad", "سلطة مشوية", "สลัดเมชูยา"],
+  harissa: ["Harissa", "Harissa", "هريسة", "ซอสฮาริสซา"],
+  mayo: ["Mayonnaise", "Mayonnaise", "مايونيز", "มายองเนส"],
+  ketchup: ["Ketchup", "Ketchup", "كاتشب", "ซอสมะเขือเทศ"],
+  bbq: ["Barbecue", "BBQ", "صلصة الشواء", "ซอสบาร์บีคิว"],
+  kiri: ["Kiri", "Kiri cheese", "جبنة كيري", "เพิ่มชีสคีรี"],
+  meat: ["Viande supplémentaire", "Extra meat", "لحم إضافي", "เพิ่มเนื้อ"],
+  mild: ["Sans piment", "No chili", "بدون فلفل حار", "ไม่ใส่พริก"],
+  onion: ["Sans oignon", "No onion", "بدون بصل", "ไม่ใส่หัวหอม"],
+  apart: ["Sauce à part", "Sauce on the side", "الصلصة على الجانب", "แยกซอส"],
 };
 export type Choice = keyof typeof choices;
 export const sauces: Choice[] = [

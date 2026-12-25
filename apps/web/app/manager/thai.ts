@@ -199,20 +199,8 @@ export const thai: Record<string, string> = {
   "Renouveler le QR": "เปลี่ยน QR",
   // Caisse Android
   "Caisse Android": "เครื่องแคชเชียร์ Android",
-  "Code expiré. Vous pouvez en générer un nouveau.": "รหัสหมดอายุ ขอรหัสใหม่ได้",
-  "Sur la caisse, ouvrez": "บนเครื่องแคชเชียร์ เปิด",
-  "et saisissez le code de téléchargement.": "แล้วกรอกรหัสดาวน์โหลด",
-  "Code indisponible. Vérifiez votre connexion à Manager.":
-    "ขอรหัสไม่ได้ ตรวจสอบการเข้าสู่ระบบ",
-  "Création…": "กำลังสร้าง…",
-  "Obtenir un code de téléchargement": "ขอรหัสดาวน์โหลด",
-  "Valable jusqu’à": "ใช้ได้ถึง",
-  "à Phuket. À partager uniquement avec la personne qui installe la caisse.":
-    "เวลาภูเก็ต ส่งให้เฉพาะผู้ติดตั้งเครื่องเท่านั้น",
   "Opération non confirmée. Actualisez la liste ou reconnectez-vous.":
     "ยังไม่สำเร็จ รีเฟรชรายการหรือเข้าสู่ระบบใหม่",
-  "Code accepté. La caisse se connecte toute seule en quelques secondes, puis touchez « Actualiser ».":
-    "ยอมรับรหัสแล้ว เครื่องจะเชื่อมต่อเองในไม่กี่วินาที จากนั้นกด “รีเฟรช”",
   "Caisse activée. Sur la caisse, touchez « Démarrer l’impression automatique ».":
     "เปิดใช้งานแล้ว บนเครื่องแคชเชียร์ กดปุ่ม « Démarrer l’impression automatique »",
   "Caisse désactivée. Les commandes QR restent en attente.":
@@ -228,10 +216,7 @@ export const thai: Record<string, string> = {
   "Activer la caisse et l’impression en cuisine ?":
     "เปิดใช้แคชเชียร์และการพิมพ์ในครัวหรือไม่?",
   "Jumeler la caisse": "เชื่อมต่อเครื่องแคชเชียร์",
-  "Autorisez uniquement le code affiché par Sidi Bou sur votre caisse. L’activation donne ensuite accès à la caisse et imprime les tickets.":
-    "ยอมรับเฉพาะรหัสที่แสดงใน Sidi Bou บนเครื่องของร้าน เมื่อเปิดใช้งาน เครื่องจะรับเงินและพิมพ์ใบออเดอร์ได้",
   "Code de jumelage": "รหัสเชื่อมต่อ",
-  "Accepter la caisse": "ยอมรับเครื่องนี้",
   "Afficher ma caisse": "แสดงเครื่องของฉัน",
   "Vérification…": "กำลังตรวจสอบ…",
   "En attente de connexion": "รอการเชื่อมต่อ",
@@ -307,11 +292,6 @@ export const thai: Record<string, string> = {
   "Trop de commandes sur cette table. Attends une minute.":
     "ออเดอร์ของโต๊ะนี้มากเกินไป รอหนึ่งนาที",
   "Action refusée. Vérifie la saisie.": "ทำรายการไม่ได้ ตรวจสอบข้อมูล",
-  "Le reçu s’imprime seulement depuis l’application de la caisse.":
-    "พิมพ์ใบเสร็จได้จากแอปบนเครื่องแคชเชียร์เท่านั้น",
-  "Reçu envoyé à l’imprimante.": "ส่งใบเสร็จไปเครื่องพิมพ์แล้ว",
-  "Reçu non imprimé. Vérifie l’imprimante puis réessaie.":
-    "พิมพ์ใบเสร็จไม่ได้ ตรวจสอบเครื่องพิมพ์แล้วลองใหม่",
   "Commande envoyée en cuisine.": "ส่งออเดอร์เข้าครัวแล้ว",
   "Pourquoi annuler cette commande ? Préviens aussi la cuisine.":
     "เหตุผลที่ยกเลิกออเดอร์? กรุณาแจ้งครัวด้วย",
@@ -331,4 +311,32 @@ export const thai: Record<string, string> = {
   Gestion: "จัดการร้าน",
   "Pour enregistrer ou imprimer ce QR, ouvre Manager sur un téléphone ou un ordinateur.":
     "หากต้องการบันทึกหรือพิมพ์ QR นี้ ให้เปิด Manager บนโทรศัพท์หรือคอมพิวเตอร์",
+  "Plats les plus vendus": "เมนูขายดี",
+  "Ventes indisponibles pour le moment. Réessaie plus tard.":
+    "ยังดูยอดขายไม่ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง",
+  "Aucun plat payé ce mois-ci.": "เดือนนี้ยังไม่มีเมนูที่ชำระเงินแล้ว",
+  "vendus au total": "รายการที่ขายทั้งหมด",
+  "Seulement les commandes payées dans la caisse Sidi Bou.":
+    "นับเฉพาะออร์เดอร์ที่ชำระในแคชเชียร์ Sidi Bou",
+  "Total de la journée": "ยอดขายวันนี้",
+  "Pas encore payé": "ยังไม่จ่าย",
+  "Imprimer le total": "พิมพ์ยอดขาย",
+  "L’impression marche seulement depuis l’application de la caisse.":
+    "พิมพ์ได้จากแอปบนเครื่องแคชเชียร์เท่านั้น",
+  "Envoyé à l’imprimante.": "ส่งไปที่เครื่องพิมพ์แล้ว",
+  "Pas imprimé. Vérifie l’imprimante puis réessaie.":
+    "พิมพ์ไม่สำเร็จ ตรวจสอบเครื่องพิมพ์แล้วลองใหม่",
+  "Ouvrez ce lien sur la caisse pour installer l’application :":
+    "เปิดลิงก์นี้บนเครื่องแคชเชียร์เพื่อติดตั้งแอป",
+  "Lien copié": "คัดลอกลิงก์แล้ว",
+  "Copier le lien d’installation": "คัดลอกลิงก์ติดตั้ง",
+  "Code accepté. Connexion de la caisse…": "ยอมรับรหัสแล้ว กำลังเชื่อมต่อเครื่อง…",
+  "La caisse ne répond pas. Vérifiez le code et qu’il est toujours affiché sur la caisse, puis recommencez.":
+    "เครื่องไม่ตอบสนอง ตรวจสอบรหัสและดูว่ารหัสยังแสดงอยู่บนเครื่อง แล้วลองใหม่",
+  "Une autre caisse est déjà active. La remplacer par celle-ci ? L’ancienne n’imprimera plus.":
+    "มีเครื่องอื่นใช้งานอยู่แล้ว ต้องการใช้เครื่องนี้แทนหรือไม่ เครื่องเดิมจะไม่พิมพ์อีก",
+  "Caisse connectée, mais pas activée.": "เชื่อมต่อแล้ว แต่ยังไม่ได้เปิดใช้งาน",
+  "Accepter et activer la caisse": "ยอมรับและเปิดใช้งานเครื่องนี้",
+  "Saisissez le code affiché sur votre caisse, et aucun autre. Gardez les deux écrans ouverts quelques secondes.":
+    "กรอกเฉพาะรหัสที่แสดงบนเครื่องของคุณ และเปิดหน้าจอทั้งสองไว้สักครู่",
 };

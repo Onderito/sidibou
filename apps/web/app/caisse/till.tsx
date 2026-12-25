@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Banknote,
+  Calculator,
   CreditCard,
   Minus,
   Plus,
@@ -26,7 +27,12 @@ import { Flags, useLang } from "../manager/lang";
 import { useInApp } from "./in-app";
 import {
   choiceName,
+  dayReport,
   dishName,
+  kitchenName,
+  live,
+  paidWith,
+  soldDishes,
   receipt,
   toCart,
   type Draft,
@@ -322,6 +328,7 @@ export default function Till() {
   const [offline, setOffline] = useState(false);
   const [tableId, setTable] = useState<number | null>(null);
   const [history, showHistory] = useState(false);
+  const [closing, showClosing] = useState(false);
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
   const [section, setSection] = useState(0);
   const [choosing, choose] = useState<string | null>(null);
@@ -375,15 +382,15 @@ export default function Till() {
   function print(rows: ReturnType<typeof receipt>) {
     if (!window.SidiBou) {
       setMessage(
-        "Le reçu s’imprime seulement depuis l’application de la caisse.",
+        "L’impression marche seulement depuis l’application de la caisse.",
       );
       return;
     }
     const sidibouPrinted = (ok: boolean) =>
       setMessage(
         ok
-          ? "Reçu envoyé à l’imprimante."
-          : "Reçu non imprimé. Vérifie l’imprimante puis réessaie.",
+          ? "Envoyé à l’imprimante."
+          : "Pas imprimé. Vérifie l’imprimante puis réessaie.",
       );
     Object.assign(window, { sidibouPrinted });
     window.SidiBou.printReceipt(JSON.stringify(rows));
@@ -638,6 +645,16 @@ export default function Till() {
               </button>
             );
           })}
+          <button
+            className="till-day"
+            onClick={() => {
+              setMessage("");
+              showClosing(true);
+            }}
+          >
+            <Calculator />
+            {t("Total de la journée")}
+          </button>
         </div>
       ) : (
         <div className="till-table">
@@ -811,6 +828,61 @@ export default function Till() {
             )}
           </div>
         </div>
+      )}
+      {closing && (
+        <Dialog
+          title={t("Total de la journée")}
+          close={() => showClosing(false)}
+        >
+          <p className="till-total">
+            {money(live(state.payments).reduce((n, p) => n + p.total, 0))}
+          </p>
+          {offline && (
+            <p role="alert">
+              {t(
+                "Pas de connexion Internet. Les montants peuvent ne pas être à jour.",
+              )}
+            </p>
+          )}
+          <div className="till-sums">
+            {(
+              [
+                ["cash", "Espèces"],
+                ["card", "Carte"],
+                ["promptpay", "PromptPay"],
+              ] as const
+            ).map(([method, label]) => (
+              <p key={method}>
+                {t(label)} <b>{money(paidWith(state.payments, method))}</b>
+              </p>
+            ))}
+            <p>
+              {t("Paiements")} <b>{live(state.payments).length}</b>
+            </p>
+            {!!state.orders.length && (
+              <p role="alert">
+                {t("Pas encore payé")}{" "}
+                <b>{money(state.orders.reduce((n, o) => n + o.total, 0))}</b>
+              </p>
+            )}
+          </div>
+          <div className="till-sums">
+            {soldDishes(state.payments).map(([id, quantity]) => (
+              <p key={id}>
+                {lang === "th" ? dishName(id, "th") : kitchenName(id)}{" "}
+                <b>{quantity}</b>
+              </p>
+            ))}
+          </div>
+          <button
+            className="sb-primary till-big"
+            onClick={() => print(dayReport(state))}
+          >
+            <Printer />
+            {t("Imprimer le total")}
+          </button>
+          {message && <p role="status">{t(message)}</p>}
+        </Dialog>
       )}
       {choosing && (
         <Options

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Download, ShieldCheck } from "lucide-react";
+import { Download } from "lucide-react";
 import release from "./release.json";
 import css from "./page.module.css";
 
@@ -13,9 +13,7 @@ async function Notice({ searchParams }: PageProps<"/install">) {
   if (!error) return null;
   return (
     <p role="alert" className={css.error}>
-      {error === "file"
-        ? "Téléchargement indisponible. Réessayez dans quelques minutes."
-        : "Code incorrect ou expiré. Demandez un nouveau code au responsable."}
+      Téléchargement indisponible. Réessaie dans quelques minutes.
     </p>
   );
 }
@@ -23,67 +21,37 @@ export default function Install(props: PageProps<"/install">) {
   return (
     <main className={css.card}>
       <div className={css.cover}>
-        <span>Sidi Bou</span>Connect
+        <span>Sidi Bou</span>Caisse
       </div>
       <div className={css.content}>
-        <small>CAISSE SUNMI · ANDROID 13 ET PLUS</small>
         <h1>Installer l’application</h1>
-        <p>
-          Version de test {release.version} ·{" "}
-          {(release.bytes / 1000000).toFixed(1).replace(".", ",")} Mo
-        </p>
-        <form method="post" action="/install/download" autoComplete="off">
-          <label htmlFor="code">Code de téléchargement</label>
-          <input
-            id="code"
-            name="code"
-            inputMode="numeric"
-            placeholder="0000 0000 0000"
-            required
-            maxLength={14}
-            pattern="[0-9]{4} ?[0-9]{4} ?[0-9]{4}"
-            aria-describedby="hint"
-          />
-          <p id="hint">
-            Le responsable génère les 12 chiffres dans Manager → Paramètres →
-            Caisse Android.
-          </p>
-          <Suspense fallback={null}>
-            <Notice {...props} />
-          </Suspense>
-          <button>
-            <Download size={20} />
-            Télécharger Sidi Bou
-          </button>
-        </form>
-        <h2>
-          <ShieldCheck size={22} />
-          Après le téléchargement
-        </h2>
+        <p>À ouvrir sur la caisse du restaurant.</p>
+        <Suspense fallback={null}>
+          <Notice {...props} />
+        </Suspense>
+        {/* A plain link: this is a file, not a page. */}
+        <a className={css.download} href="/install/download" download>
+          <Download size={24} />
+          Télécharger · ดาวน์โหลด
+        </a>
         <ol>
           <li>
-            Ouvrez <strong>{release.file}</strong> dans Téléchargements, puis
-            touchez <strong>Installer</strong>.
+            Ouvre le fichier téléchargé, touche <strong>Installer</strong>, puis{" "}
+            <strong>Ouvrir</strong>.
           </li>
           <li>
-            Ouvrez l’application et touchez <strong>Imprimer un test</strong>.
-            Si Android demande l’accès à l’imprimante, touchez{" "}
-            <strong>OK</strong>.
+            Touche <strong>Imprimer un test</strong>, puis{" "}
+            <strong>Connecter la caisse au restaurant</strong>.
           </li>
           <li>
-            Si le ticket sort, touchez{" "}
-            <strong>Connecter la caisse au restaurant</strong> et envoyez le
-            code affiché au responsable.
-          </li>
-          <li>
-            Une fois le code accepté, touchez{" "}
+            Envoie le code affiché au responsable. Quand c’est accepté, touche{" "}
             <strong>Démarrer l’impression automatique</strong>.
           </li>
         </ol>
-        <aside>
-          Si la caisse bloque l’installation, contactez son fournisseur. Faites
-          les essais papier hors service.
-        </aside>
+        <p>
+          Version {release.version} ·{" "}
+          {(release.bytes / 1000000).toFixed(1).replace(".", ",")} Mo
+        </p>
       </div>
     </main>
   );

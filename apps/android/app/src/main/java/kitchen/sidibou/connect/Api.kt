@@ -22,6 +22,26 @@ object Api {
             ticket?.getLong("order_number") ?: 0, ticket)
     }
 
+    /** Empty answer: already up to date. */
+    fun update(action: String): ByteArray {
+        val conn = URL("${BuildConfig.SITE_URL}/install/update").openConnection() as HttpsURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.instanceFollowRedirects = false
+            conn.connectTimeout = 8000
+            conn.readTimeout = 30_000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.outputStream.use {
+                it.write(JSONObject().put("token", credential).put("action", action)
+                    .put("code", BuildConfig.VERSION_CODE).toString().toByteArray())
+            }
+            if (conn.responseCode == 204) return ByteArray(0)
+            if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
+            return conn.inputStream.use { it.readBytes() }
+        } finally { conn.disconnect() }
+    }
+
     private fun rpc(name: String, args: JSONObject): String {
         val conn = URL("$project/rest/v1/rpc/$name").openConnection() as HttpsURLConnection
         try {

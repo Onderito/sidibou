@@ -1,8 +1,8 @@
 {
   "bucket": "sidi-bou-pilot",
-  "file": "Sidi-Bou-0.8-test.apk",
-  "sha256": "01f47b83f6a0e7f1ab0cb95dd73fc35f2e77d8279f4a5e322cce76ef12564d22",
-  "bytes": 3332890,
-  "version": "0.8",
-  "code": 8
+  "file": "Sidi-Bou-0.10.apk",
+  "sha256": "1b9b487fb4d18eb2c1738614d4be1d7270395f9eea3fbbce21901e33616b620b",
+  "bytes": 2573902,
+  "version": "0.10",
+  "code": 10
 }

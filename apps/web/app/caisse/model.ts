@@ -44,25 +44,21 @@ export type Draft = {
   prices?: Record<string, number>;
 };
 
-const thaiChoices: Record<Choice, string> = {
-  mechouia: "สลัดเมชูยา",
-  harissa: "ซอสฮาริสซา",
-  mayo: "มายองเนส",
-  ketchup: "ซอสมะเขือเทศ",
-  bbq: "ซอสบาร์บีคิว",
-  kiri: "เพิ่มชีสคีรี",
-  meat: "เพิ่มเนื้อ",
-  mild: "ไม่ใส่พริก",
-  onion: "ไม่ใส่หัวหอม",
-  apart: "แยกซอส",
-};
 const dishes = new Map(menu.flatMap((s) => s.items.map((i) => [i.id, i.name])));
 export const dishName = (id: string, lang: "fr" | "th" | "en") =>
   lang === "th"
     ? (menuThai[id as keyof typeof menuThai] ?? dishes.get(id)?.[1] ?? "?")
     : (dishes.get(id)?.[lang === "en" ? 1 : 0] ?? "?");
+/** The same dish name exists as a sandwich and as a grill. */
+export const kitchenName = (id: string) => {
+  const name = dishName(id, "fr");
+  const n = Number(id.slice(-2));
+  return n >= 12 && n <= 16 && !name.startsWith("Sandwich")
+    ? "Sandwich " + name.toLowerCase()
+    : name;
+};
 export const choiceName = (code: Choice, lang: "fr" | "th" | "en") =>
-  lang === "th" ? thaiChoices[code] : choices[code][lang === "en" ? 1 : 0];
+  choices[code][lang === "th" ? 3 : lang === "en" ? 1 : 0];
 
 export const toCart = (cart: Cart, prices: Record<string, number>) =>
   Object.entries(cart).map(([key, quantity]) => {
@@ -91,6 +87,52 @@ const methods: Record<Method, string> = {
   card: "บัตร / Card",
   promptpay: "พร้อมเพย์ / PromptPay",
 };
+export const live = (payments: Payment[]) =>
+  payments.filter((p) => !p.cancelled);
+export const paidWith = (payments: Payment[], method: Method) =>
+  live(payments)
+    .filter((p) => p.method === method)
+    .reduce((n, p) => n + p.total, 0);
+/** Every dish paid today, most sold first. */
+export function soldDishes(payments: Payment[]) {
+  const sold = new Map<string, number>();
+  for (const line of live(payments).flatMap((p) =>
+    p.orders.flatMap((o) => o.lines),
+  ))
+    sold.set(line.item, (sold.get(line.item) ?? 0) + line.quantity);
+  return [...sold].sort((a, b) => b[1] - a[1]);
+}
+/** End of the day, French and Thai. */
+export function dayReport(state: State): Row[] {
+  const paid = live(state.payments);
+  const total = paid.reduce((n, p) => n + p.total, 0);
+  const open = state.orders.reduce((n, o) => n + o.total, 0);
+  const cancelled = state.payments.length - paid.length;
+  const rule: Row = { left: "", style: "rule" };
+  return [
+    { left: "Sidi Bou", style: "title" },
+    { left: "Total du jour / ยอดขายวันนี้", style: "center" },
+    { left: clock(new Date().toISOString()), style: "center" },
+    rule,
+    { left: "Total THB / รวม", right: amount(total), style: "bold" },
+    ...(["cash", "card", "promptpay"] as const).map((m) => ({
+      left: methods[m],
+      right: amount(paidWith(state.payments, m)),
+    })),
+    { left: "Paiements / จำนวนบิล", right: String(paid.length) },
+    ...(cancelled
+      ? [{ left: "Annulés / ยกเลิก", right: String(cancelled) }]
+      : []),
+    ...(open
+      ? [{ left: "Pas encore payé / ยังไม่จ่าย", right: amount(open) }]
+      : []),
+    rule,
+    ...soldDishes(state.payments).flatMap(([id, quantity]): Row[] => [
+      { left: kitchenName(id), right: String(quantity) },
+      { left: "   " + dishName(id, "th") },
+    ]),
+  ];
+}
 /** Thai and English, like the receipts already used by the restaurant. No tax line. */
 export function receipt(
   table: string,

@@ -213,11 +213,14 @@ export async function queueAction(action: "waiting"|"dismiss"|"printed"|"reprint
   return await response.json() as {count:number;last:number|null};
 }
 
-export async function installationCode() {
-  const token=(await cookies()).get(session)?.value;
-  if(!token) return null;
-  const response=await request("/rest/v1/rpc/manager_pair",{p_action:"list",p_code:""},token);
-  if(!response?.ok)return null;
-  const {invite}=await import("../install/access");
-  return invite();
+export type Sale = { item: string; quantity: number; total: number };
+export async function monthSales(day: string): Promise<Sale[] | null> {
+  const token = (await cookies()).get(session)?.value;
+  if (!token || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const response = await request(
+    "/rest/v1/rpc/manager_sales",
+    { p_day: day },
+    token,
+  );
+  return response?.ok ? response.json() : null;
 }
