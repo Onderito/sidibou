@@ -24,7 +24,7 @@ class PreviewActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
         }
-        setContentView(ScrollView(this).apply { addView(column) })
+        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(column) })
         fun text(value: String, size: Float) = TextView(this).apply {
             text = value
             textSize = size

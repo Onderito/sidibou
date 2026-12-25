@@ -1,14 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Android 14 and later: lets the printing service start before USB access is granted again. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <application android:label="Sidi Bou" android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="${cleartext}"
-        android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:allowBackup="false" android:enableOnBackInvokedCallback="false" android:theme="@style/SidiBou">
         <activity android:name=".TillActivity" android:exported="false" android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize" />
@@ -20,8 +22,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <service android:name=".PrintService" android:exported="false" />
-        <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <service android:name=".PrintService" android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
         <receiver android:name=".RestartReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

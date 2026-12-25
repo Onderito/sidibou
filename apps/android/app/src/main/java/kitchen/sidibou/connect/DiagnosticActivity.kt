@@ -30,7 +30,7 @@ class DiagnosticActivity : Activity() {
             val pad = (24 * resources.displayMetrics.density).toInt()
             setPadding(pad, pad, pad, pad)
         }
-        setContentView(ScrollView(this).apply { addView(column) })
+        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(column) })
         column.addView(TextView(this).apply {
             text = "Diagnostic USB"
             textSize = 28f
@@ -77,7 +77,7 @@ class DiagnosticActivity : Activity() {
 }
 
 internal fun usbReport(context: Context): String = buildString {
-    appendLine("Sidi Bou Connect ${BuildConfig.VERSION_NAME}")
+    appendLine("Sidi Bou ${BuildConfig.VERSION_NAME}")
     appendLine(OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
     appendLine("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
     val host = context.packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)

@@ -185,3 +185,13 @@ Objectif : remplacer GPOS pour la commande au comptoir, l'addition, le paiement 
 Ajout avant publication : bouton Gestion dans la caisse, qui ouvre Manager dans l'application avec son propre compte (connexion gardée), et bouton de retour. L'icône ouvre la caisse dès que le terminal est jumelé. Vérifié sur émulateur : aller-retour, touche Retour, session conservée après arrêt forcé. Non vérifié : ajout d'une photo de facture depuis l'application.
 
 Mise en ligne de la 0.8 le 22 décembre 2026, après accord du propriétaire : migration 20261222000200 exécutée par lui dans SQL Editor, présence de cashier et refus d'une caisse inconnue vérifiés en ligne. APK 0.8 déposé en privé, site publié par main. La 0.7 n'a pas été installée. Essais sur la caisse prévus le lendemain hors service, GPOS conservé en secours.
+
+### Préparation Google Play, version 0.9 (25 décembre 2026)
+
+Décision du propriétaire : distribuer l’application par Google Play, en test interne limité aux adresses choisies. Compte Play Console, paiement et vérification d’identité faits par le propriétaire.
+
+Changements : cible Android 16 (API 36), service d’impression déclaré « connectedDevice », mise à jour interne et permission d’installation retirées (Google Play s’en charge), page publique /confidentialite. Clé d’envoi dédiée, conservée hors Git sur le Mac du propriétaire (apps/android/upload.jks et keystore.properties), à sauvegarder. Fichiers à envoyer dans .pilot/play.
+
+Vérifié sur émulateur Android 17 sans USB : ouverture, réglages et retour (10 essais sur 10 une fois l’application ouverte ; 2 touchers perdus sur 10 pendant le démarrage sur un émulateur surchargé, cause non confirmée), service au premier plan, lint sans erreur, fichier signé. Après redémarrage, le service d’impression repart sans ouvrir l’application. Non testés : caisse réelle, imprimante, installation depuis Google Play.
+
+Google signe l’application avec une autre clé que la 0.8 : désinstaller toute ancienne version avant l’installation, puis jumeler à nouveau. Test d’acceptation hors service : ticket test, jumelage, trois commandes fictives sans doublon, reçu, redémarrage et quatrième commande, puis ticket GPOS.

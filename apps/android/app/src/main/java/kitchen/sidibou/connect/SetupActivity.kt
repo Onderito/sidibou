@@ -37,7 +37,6 @@ class SetupActivity : Activity() {
     private lateinit var till: Button
     private lateinit var autoStatus: TextView
     private lateinit var advanced: Button
-    private lateinit var update: Button
     private val main = Handler(Looper.getMainLooper())
     private var starting = false
     private var codeUntil = 0L
@@ -74,14 +73,14 @@ class SetupActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
         }
-        setContentView(ScrollView(this).apply { addView(column) })
+        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(column) })
         fun text(value: String, size: Float) = TextView(this).apply {
             text = value
             textSize = size
             setPadding(0, 0, 0, pad / 2)
             column.addView(this)
         }
-        text("Sidi Bou Connect · ${BuildConfig.VERSION_NAME}", 18f)
+        text("Sidi Bou · ${BuildConfig.VERSION_NAME}", 18f)
         title = text("", 30f).apply {
             setTypeface(typeface, Typeface.BOLD)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
@@ -127,8 +126,6 @@ class SetupActivity : Activity() {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://sidibou-flame.vercel.app/manager"))) }
                 .onFailure { show("Navigateur introuvable", "Ouvre sidibou-flame.vercel.app/manager sur un autre appareil.", BAD) }
         }
-        update = link("") { update() }
-        update.visibility = View.GONE
         advanced = link("Réglages du ticket (technicien)") { startActivity(Intent(this, PreviewActivity::class.java)) }
         val filter = IntentFilter(PERMISSION).apply {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
@@ -147,26 +144,6 @@ class SetupActivity : Activity() {
         super.onStart()
         PrintService.resume(this)
         main.post(ticker)
-        if (Api.configured && paired()) worker.execute {
-            val version = runCatching { Updater.available() }.getOrNull()
-            runOnUiThread {
-                update.text = "Mettre à jour l’application ($version)"
-                update.isEnabled = true
-                update.visibility = if (version == null) View.GONE else View.VISIBLE
-            }
-        }
-    }
-
-    private fun update() {
-        update.isEnabled = false
-        update.text = "Téléchargement…"
-        worker.execute {
-            val done = runCatching { Updater.install(applicationContext) }.isSuccess
-            runOnUiThread {
-                update.isEnabled = true
-                update.text = if (done) "Touche « Mettre à jour » dans la fenêtre d’Android" else "Mise à jour impossible. Toucher pour réessayer"
-            }
-        }
     }
 
     override fun onStop() {

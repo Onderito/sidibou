@@ -70,6 +70,7 @@ class TillActivity : Activity() {
             addJavascriptInterface(Bridge(), "SidiBou")
         }
         setContentView(LinearLayout(this).apply {
+            fitsSystemWindows = true
             orientation = LinearLayout.VERTICAL
             addView(alert, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(offline, fill)
@@ -184,7 +185,8 @@ class TillActivity : Activity() {
             val status = PrintService.status
             val on = PrintService.enabled(this@TillActivity)
             alert.visibility = if (!on || status.alert) View.VISIBLE else View.GONE
-            alert.text = (if (on) status.text else "Impression en cuisine arrêtée") + "  ›  Toucher ici"
+            val text = (if (on) status.text else "Impression en cuisine arrêtée") + "  ›  Toucher ici"
+            if (alert.text.toString() != text) alert.text = text
             main.postDelayed(this, 1000)
         }
     }

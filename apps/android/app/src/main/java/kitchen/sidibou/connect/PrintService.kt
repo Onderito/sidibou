@@ -126,7 +126,7 @@ class PrintService : Service() {
             if (loop.needsPrinter()) {
                 target = printer(this) ?: return trouble("Imprimante introuvable. Vérifie qu’elle est allumée et branchée.", 0)
                 if (!usb.hasPermission(target.device))
-                    return trouble("Ouvre Sidi Bou Connect pour réautoriser l’imprimante.", 0)
+                    return trouble("Ouvre Sidi Bou pour réautoriser l’imprimante.", 0)
             }
             val width = settings(this).getInt("width", 384)
             val outcome = loop.step { ticket ->
@@ -191,7 +191,7 @@ class PrintService : Service() {
 
     private fun notification(channel: String, text: String) = Notification.Builder(this, channel)
         .setSmallIcon(android.R.drawable.ic_menu_send)
-        .setContentTitle(if (channel == ALERT) "Tickets cuisine à vérifier" else "Sidi Bou Connect")
+        .setContentTitle(if (channel == ALERT) "Tickets cuisine à vérifier" else "Sidi Bou")
         .setContentText(text)
         .setStyle(Notification.BigTextStyle().bigText(text))
         .setOngoing(channel == RUNNING)
