@@ -215,6 +215,6 @@ Développées le même jour, voir la version 0.10 ci-dessous.
 - Manager → Statistiques : plats les plus vendus du mois, commandes payées dans Sidi Bou uniquement.
 - Deux variantes Android : « direct » (site du restaurant, clé des versions déjà installées, mise à jour intégrée) et « release » (Google Play, sans mise à jour intégrée). Passer de l’une à l’autre demande une désinstallation et un nouveau jumelage.
 
-À appliquer dans SQL Editor : supabase/migrations/20261225000100_french_ticket_sales.sql. Avant cela, les commandes fonctionnent, le ticket reste en thaï et arabe et les ventes par plat affichent « indisponibles ».
+Script SQL 20261225000100_french_ticket_sales.sql appliqué par le propriétaire le 25 décembre 2026 (« Success »). Vérifié en ligne : manager_sales existe et reste refusée sans connexion. Ticket en français non encore vu sur papier.
 
 Vérifié : sept fichiers de tests SQL sur base locale, TypeScript, ESLint, build Next.js, lint Android sans erreur. Base locale : ticket et total du jour rendus en image à 384 points, choix de langue, ventes du mois, activation en un bouton avec remplacement d’une caisse active. Émulateur : installation de la 0.10 par-dessus la 0.8. Non testés : caisse réelle, papier, installation par le lien sur la SUNMI, mise à jour intégrée.
